@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../core/services/session/app_session_persistence_service.dart';
+import '../core/services/session/session_tab_state_helper.dart';
 import '../features/equalizer/presentation/screens/equalizer_screen.dart';
 import '../features/library/presentation/screens/album_detail_screen.dart';
 import '../features/library/presentation/screens/albums_tab_screen.dart';
@@ -73,12 +75,57 @@ Widget buildStatefulShellNavigatorContainer(
   );
 }
 
+GoRouter? _appRouterInstance;
+
+/// Resets the global [appRouter] singleton (primarily for isolated tests).
+void resetAppRouter({GoRouter? customRouter}) {
+  _appRouterInstance = customRouter;
+}
+
 /// Central GoRouter configuration managing shell tabs and full-screen routes.
-final appRouter = GoRouter(
-  navigatorKey: _rootNavigatorKey,
-  initialLocation: AppRoutes.songs,
-  observers: [FocusDismissNavigatorObserver()],
-  routes: [
+GoRouter get appRouter => _appRouterInstance ??= createAppRouter();
+
+/// Builds a [GoRouter] initialized to the restored session location
+/// (falling back to [AppRoutes.songs] on clean launches).
+GoRouter createAppRouter({
+  String? initialLocation,
+  AppSessionPersistenceService? sessionService,
+}) {
+  final resolvedService = sessionService ?? activeSessionService;
+  final effectiveInitial =
+      initialLocation ?? resolvedService?.initialShellLocation ?? AppRoutes.songs;
+
+  late final GoRouter router;
+
+  void syncRouteToSession() {
+    final service = sessionService ?? activeSessionService;
+    if (service == null) return;
+    final config = router.routerDelegate.currentConfiguration;
+    final path = config.matches.isNotEmpty
+        ? config.last.matchedLocation
+        : config.uri.path;
+    if (path == AppRoutes.songs ||
+        path == AppRoutes.albums ||
+        path == AppRoutes.artists ||
+        path == AppRoutes.folders ||
+        path == AppRoutes.playlists ||
+        path == AppRoutes.search ||
+        path == AppRoutes.settings) {
+      service.saveActiveShellRoute(path);
+    } else if (path.startsWith('${AppRoutes.folders}/')) {
+      service.saveActiveShellRoute(AppRoutes.folders);
+    } else if (path == AppRoutes.player ||
+        path == AppRoutes.equalizer ||
+        path == AppRoutes.lyrics) {
+      service.savePushedRoute(path);
+    }
+  }
+
+  router = GoRouter(
+    navigatorKey: _rootNavigatorKey,
+    initialLocation: effectiveInitial,
+    observers: [FocusDismissNavigatorObserver()],
+    routes: [
     // 1. Stateful Shell Route for Persistent Bottom Navigation & Mini-Player
     StatefulShellRoute(
       builder: (context, state, navigationShell) {
@@ -285,7 +332,11 @@ final appRouter = GoRouter(
       parentNavigatorKey: _rootNavigatorKey,
       path: AppRoutes.albumDetail,
       builder: (context, state) {
-        final album = state.extra as Album;
+        final album = (state.extra as Album?) ??
+            (resolvedService?.restoredDetailEntity is Album
+                ? resolvedService!.restoredDetailEntity! as Album
+                : null);
+        if (album == null) return const AlbumsTabScreen();
         return AlbumDetailScreen(album: album);
       },
     ),
@@ -293,7 +344,11 @@ final appRouter = GoRouter(
       parentNavigatorKey: _rootNavigatorKey,
       path: AppRoutes.artistDetail,
       builder: (context, state) {
-        final artist = state.extra as Artist;
+        final artist = (state.extra as Artist?) ??
+            (resolvedService?.restoredDetailEntity is Artist
+                ? resolvedService!.restoredDetailEntity! as Artist
+                : null);
+        if (artist == null) return const ArtistsTabScreen();
         return ArtistDetailScreen(artist: artist);
       },
     ),
@@ -301,7 +356,11 @@ final appRouter = GoRouter(
       parentNavigatorKey: _rootNavigatorKey,
       path: AppRoutes.playlistDetail,
       builder: (context, state) {
-        final playlist = state.extra as Playlist;
+        final playlist = (state.extra as Playlist?) ??
+            (resolvedService?.restoredDetailEntity is Playlist
+                ? resolvedService!.restoredDetailEntity! as Playlist
+                : null);
+        if (playlist == null) return const PlaylistsTabScreen();
         return PlaylistDetailScreen(playlist: playlist);
       },
     ),
@@ -390,4 +449,8 @@ final appRouter = GoRouter(
       builder: (context, state) => const WebRadioScreen(),
     ),
   ],
-);
+  );
+
+  router.routerDelegate.addListener(syncRouteToSession);
+  return router;
+}

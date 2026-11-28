@@ -63,9 +63,42 @@ class NexaPalette {
       );
 }
 
-/// Authoritative definitions for all 8 preset theme palettes in NEXA Player.
+/// Authoritative definitions for all preset theme palettes in NEXA Player.
 abstract final class AppColorPalettes {
   AppColorPalettes._();
+
+  // 0. NEXA Emerald (Default — Unified with NEXA Frontend Outdoor-Readable Cyber Emerald)
+  static const nexaEmerald = NexaPalette(
+    preset: ThemePreset.nexaEmerald,
+    name: 'NEXA Emerald',
+    description:
+        'Crisp outdoor-readable emerald green and high-contrast slate matching NEXA web.',
+    isOledBlack: false,
+    darkScaffold: Color(0xFF0B0D11), // NEXA workspace L0
+    darkSurface: Color(0xFF13161C),  // NEXA workspace L1
+    darkCard: Color(0xFF1B2028),     // NEXA workspace L2
+    darkScheme: FlexSchemeColor(
+      primary: Color(0xFF34D399),          // Mint Emerald (#34d399)
+      primaryContainer: Color(0xFF073E29),
+      secondary: Color(0xFF10B981),        // Cyber Emerald (#10b981)
+      secondaryContainer: Color(0xFF064E3B),
+      tertiary: Color(0xFF2DD4BF),         // Bright Teal
+      tertiaryContainer: Color(0xFF134E4A),
+      error: Color(0xFFF87171),
+    ),
+    lightScaffold: Color(0xFFF5F7F8), // NEXA daylight L0
+    lightSurface: Color(0xFFEDF1F3),  // NEXA daylight L1/L2 well
+    lightCard: Color(0xFFFFFFFF),     // Pure crisp white cards
+    lightScheme: FlexSchemeColor(
+      primary: Color(0xFF047857),          // Deep Emerald (#047857, >5.4:1 contrast)
+      primaryContainer: Color(0xFFD1FAE5),
+      secondary: Color(0xFF059669),        // Emerald (#059669)
+      secondaryContainer: Color(0xFFE5F5ED),
+      tertiary: Color(0xFF0D9488),         // Deep Teal
+      tertiaryContainer: Color(0xFFCCFBF1),
+      error: Color(0xFFB91C1C),
+    ),
+  );
 
   // 1. Midnight Black (AMOLED True Black)
   static const midnightBlack = NexaPalette(
@@ -160,6 +193,38 @@ abstract final class AppColorPalettes {
       tertiary: Color(0xFFAD1457),
       tertiaryContainer: Color(0xFFFCE4EC),
       error: Color(0xFFD32F2F),
+    ),
+  );
+
+  // 3b. Girly Pink (Vibrant Bubblegum & Pastel Blush)
+  static const girlyPink = NexaPalette(
+    preset: ThemePreset.girlyPink,
+    name: 'Girly Pink',
+    description: 'Playful bubblegum pink and pastel blush with crisp outdoor readability.',
+    isOledBlack: false,
+    darkScaffold: Color(0xFF1A0B14), // Deep Berry Velvet
+    darkSurface: Color(0xFF281220),  // Rich Plum Rose
+    darkCard: Color(0xFF36192C),     // Velvet Pink Card
+    darkScheme: FlexSchemeColor(
+      primary: Color(0xFFFF66B2),          // Bright Bubblegum Pink
+      primaryContainer: Color(0xFF6B1443),
+      secondary: Color(0xFFFF99CC),        // Cotton Candy Pink
+      secondaryContainer: Color(0xFF5A183B),
+      tertiary: Color(0xFFF472B6),         // Flamingo Glow
+      tertiaryContainer: Color(0xFF4C1333),
+      error: Color(0xFFFF5252),
+    ),
+    lightScaffold: Color(0xFFFFF0F6), // Soft Blush Pink
+    lightSurface: Color(0xFFFFE0EE),  // Pastel Rose Well
+    lightCard: Color(0xFFFFFFFF),     // Crisp White Card
+    lightScheme: FlexSchemeColor(
+      primary: Color(0xFFDB2777),          // Vibrant Hot Pink
+      primaryContainer: Color(0xFFFCE7F3),
+      secondary: Color(0xFFEC4899),        // Bubblegum Pink
+      secondaryContainer: Color(0xFFFBCFE8),
+      tertiary: Color(0xFFF472B6),         // Soft Flamingo Pink
+      tertiaryContainer: Color(0xFFFDF2F8),
+      error: Color(0xFFBE123C),
     ),
   );
 
@@ -323,11 +388,13 @@ abstract final class AppColorPalettes {
     ),
   );
 
-  /// Map of all 8 preset palettes.
+  /// Map of all 10 preset palettes.
   static const Map<ThemePreset, NexaPalette> presets = {
+    ThemePreset.nexaEmerald: nexaEmerald,
     ThemePreset.midnightBlack: midnightBlack,
     ThemePreset.deepSpace: deepSpace,
     ThemePreset.sakura: sakura,
+    ThemePreset.girlyPink: girlyPink,
     ThemePreset.oceanBlue: oceanBlue,
     ThemePreset.forestGreen: forestGreen,
     ThemePreset.lava: lava,
@@ -337,9 +404,11 @@ abstract final class AppColorPalettes {
 
   /// List of built-in presets (excluding custom).
   static const List<NexaPalette> all = [
+    nexaEmerald,
     midnightBlack,
     deepSpace,
     sakura,
+    girlyPink,
     oceanBlue,
     forestGreen,
     lava,
@@ -347,8 +416,8 @@ abstract final class AppColorPalettes {
     neonPurple,
   ];
 
-  /// Get palette by preset enum with fallback to Midnight Black.
+  /// Get palette by preset enum with fallback to NEXA Emerald.
   static NexaPalette getPalette(ThemePreset preset) {
-    return presets[preset] ?? midnightBlack;
+    return presets[preset] ?? nexaEmerald;
   }
 }

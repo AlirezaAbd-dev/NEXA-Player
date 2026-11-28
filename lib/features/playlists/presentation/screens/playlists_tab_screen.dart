@@ -8,6 +8,7 @@ import 'package:nexa_player/core/services/artwork/artwork_providers.dart';
 import 'package:nexa_player/core/design_system/app_spacing.dart';
 import 'package:nexa_player/core/design_system/app_typography.dart';
 import 'package:nexa_player/core/l10n/locale_controller.dart';
+import 'package:nexa_player/core/services/session/session_tab_state_helper.dart';
 import 'package:nexa_player/features/playlists/presentation/providers/playlists_providers.dart';
 import 'package:nexa_player/features/playlists/presentation/screens/playlist_detail_screen.dart';
 import 'package:nexa_player/features/playlists/presentation/widgets/m3u_import_dialog.dart';
@@ -31,9 +32,28 @@ class PlaylistsTabScreen extends ConsumerStatefulWidget {
   ConsumerState<PlaylistsTabScreen> createState() => _PlaylistsTabScreenState();
 }
 
-class _PlaylistsTabScreenState extends ConsumerState<PlaylistsTabScreen> {
-  _PlaylistSortBy _sortBy = _PlaylistSortBy.name;
-  bool _ascending = true;
+class _PlaylistsTabScreenState extends ConsumerState<PlaylistsTabScreen>
+    with SessionScrollPersistenceMixin {
+  final ScrollController _scrollController = ScrollController();
+  late _PlaylistSortBy _sortBy;
+  late bool _ascending;
+
+  @override
+  void initState() {
+    super.initState();
+    _sortBy = SessionTabStateHelper.resolveSort(
+      'playlists',
+      _PlaylistSortBy.values,
+      _PlaylistSortBy.name,
+    );
+    _ascending = SessionTabStateHelper.resolveAscending('playlists');
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
 
   List<Playlist> _sortPlaylists(List<Playlist> input) {
     final copy = List<Playlist>.from(input);
@@ -168,6 +188,7 @@ class _PlaylistsTabScreenState extends ConsumerState<PlaylistsTabScreen> {
                   _ascending = true;
                 }
               });
+              SessionTabStateHelper.saveSort('playlists', _sortBy, _ascending);
             },
             options: [
               NexaSortOption(value: _PlaylistSortBy.name, label: context.l10n.sortName),
@@ -349,9 +370,14 @@ class _PlaylistsTabScreenState extends ConsumerState<PlaylistsTabScreen> {
                   }
 
                   final sortedPlaylists = _sortPlaylists(playlists);
+                  scheduleScrollRestoreOnce(_scrollController, 'playlists');
 
-                  return ListView.builder(
-                    key: Phase2Keys.playlistsList,
+                  return NotificationListener<ScrollNotification>(
+                    onNotification: (n) =>
+                        handleScrollNotification(n, 'playlists'),
+                    child: ListView.builder(
+                      key: Phase2Keys.playlistsList,
+                      controller: _scrollController,
                     padding:
                         nexaScrollPadding(context, horizontal: 0.0, top: 0.0),
                     itemCount: sortedPlaylists.length,
@@ -501,6 +527,7 @@ class _PlaylistsTabScreenState extends ConsumerState<PlaylistsTabScreen> {
                         ),
                       );
                     },
+                    ),
                   );
                 },
                 loading: () => const Center(child: CircularProgressIndicator()),

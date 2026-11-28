@@ -197,6 +197,9 @@ abstract class IPlaybackQueue {
   /// Replaces matching track entries with [updatedTrack] in-place.
   void updateTrack(Track updatedTrack);
 
+  /// Atomically restores a previously saved queue snapshot without re-shuffling.
+  void restoreState(PlaybackQueueState restoredState);
+
   /// Clears the queue and resets index.
   void clear();
 

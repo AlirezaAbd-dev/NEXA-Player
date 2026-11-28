@@ -151,7 +151,7 @@ void main() {
         final hueSlider = find.byKey(const ValueKey('hsl_hue_slider'));
         final satSlider = find.byKey(const ValueKey('hsl_saturation_slider'));
         final lightSlider = find.byKey(const ValueKey('hsl_lightness_slider'));
-        final switchFinder = find.byType(Switch);
+        final switchFinder = find.byType(Switch).first;
 
         await tester.ensureVisible(hueSlider);
         for (int i = 0; i < 10; i++) {
@@ -264,8 +264,8 @@ void main() {
         addTearDown(container.dispose);
 
         final state = container.read(themeControllerProvider);
-        expect(state.preset, equals(ThemePreset.midnightBlack));
-        expect(state.themeMode, equals(ThemeMode.system));
+        expect(state.preset, equals(ThemePreset.nexaEmerald));
+        expect(state.themeMode, equals(ThemeMode.light));
       });
     });
 
@@ -344,7 +344,7 @@ void main() {
 
         final state = container.read(asyncThemeControllerProvider).valueOrNull;
         expect(state, isNotNull);
-        expect(state!.preset, equals(ThemePreset.midnightBlack));
+        expect(state!.preset, equals(ThemePreset.nexaEmerald));
       });
 
       test('Concurrent Future.wait batch on AsyncThemeController completes without unhandled errors', () async {

@@ -23,7 +23,7 @@ void main() {
       );
     }
 
-    testWidgets('Renders all 8 preset cards and custom card with live preview elements',
+    testWidgets('Renders all 10 preset cards and custom card with live preview elements',
         (tester) async {
       await tester.binding.setSurfaceSize(const Size(800, 1600));
       addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -31,12 +31,12 @@ void main() {
       await tester.pumpWidget(buildScreen());
       await tester.pumpAndSettle();
 
-      // Find preset cards
+      // Find preset cards (10 built-in presets + Custom HSL = 11)
       final presetCards = find.byType(ThemePresetCard);
-      expect(presetCards, findsNWidgets(9));
+      expect(presetCards, findsNWidgets(11));
 
       // Each preset card contains mini player preview elements (music note icon)
-      expect(find.byIcon(Icons.music_note_rounded), findsNWidgets(9));
+      expect(find.byIcon(Icons.music_note_rounded), findsNWidgets(11));
     });
 
     testWidgets('Unselected preset cards are strictly borderless (border == null)',
@@ -44,15 +44,15 @@ void main() {
       await tester.binding.setSurfaceSize(const Size(800, 1600));
       addTearDown(() => tester.binding.setSurfaceSize(null));
 
-      await tester.pumpWidget(buildScreen(initialPreset: ThemePreset.midnightBlack));
+      await tester.pumpWidget(buildScreen(initialPreset: ThemePreset.nexaEmerald));
       await tester.pumpAndSettle();
 
-      // Midnight black is selected -> has border for active selection contrast
-      final midnightFinder = find.byKey(const ValueKey('theme_card_midnight_black'));
-      expect(midnightFinder, findsOneWidget);
+      // NEXA Emerald is selected by default -> has border for active selection contrast
+      final emeraldFinder = find.byKey(const ValueKey('theme_card_nexa_emerald'));
+      expect(emeraldFinder, findsOneWidget);
 
-      final midnightCard = tester.widget<ThemePresetCard>(midnightFinder);
-      expect(midnightCard.isSelected, isTrue);
+      final emeraldCard = tester.widget<ThemePresetCard>(emeraldFinder);
+      expect(emeraldCard.isSelected, isTrue);
 
       // Deep Space is unselected -> must be strictly borderless
       final deepSpaceFinder = find.byKey(const ValueKey('theme_card_deep_space'));

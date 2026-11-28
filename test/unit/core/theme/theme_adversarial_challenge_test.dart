@@ -228,7 +228,7 @@ void main() {
           final state = container.read(themeControllerProvider);
           // If custom theme data is invalid, must safely fall back without throwing
           expect(ThemePreset.values.contains(state.preset), isTrue);
-          expect(state.themeMode, equals(ThemeMode.system));
+          expect(state.themeMode, equals(ThemeMode.light));
           container.dispose();
         }
       });
@@ -253,9 +253,9 @@ void main() {
           );
 
           final state = container.read(themeControllerProvider);
-          // Must fall back to default midnightBlack
-          expect(state.preset, equals(ThemePreset.midnightBlack),
-              reason: 'Failed to fall back to Midnight Black for raw preset: "$raw"');
+          // Must fall back to default nexaEmerald
+          expect(state.preset, equals(ThemePreset.nexaEmerald),
+              reason: 'Failed to fall back to NEXA Emerald for raw preset: "$raw"');
           container.dispose();
         }
       });
@@ -277,8 +277,8 @@ void main() {
           );
 
           final state = container.read(themeControllerProvider);
-          expect(state.themeMode, equals(ThemeMode.system),
-              reason: 'Failed to fall back to System mode for raw mode: "$raw"');
+          expect(state.themeMode, equals(ThemeMode.light),
+              reason: 'Failed to fall back to Light mode for raw mode: "$raw"');
           container.dispose();
         }
       });
@@ -355,8 +355,8 @@ void main() {
         fakeStorage.simulateFailure = true;
 
         final state = container.read(themeControllerProvider);
-        expect(state.preset, equals(ThemePreset.midnightBlack));
-        expect(state.themeMode, equals(ThemeMode.system));
+        expect(state.preset, equals(ThemePreset.nexaEmerald));
+        expect(state.themeMode, equals(ThemeMode.light));
         expect(state.customTheme, isNull);
       });
 
@@ -382,10 +382,10 @@ void main() {
         fakeStorage.simulateFailure = true;
         final controller = container.read(themeControllerProvider.notifier);
 
-        await controller.setThemeMode(ThemeMode.light);
+        await controller.setThemeMode(ThemeMode.dark);
 
-        expect(container.read(themeControllerProvider).themeMode, equals(ThemeMode.light));
-        expect(fakeLogging.hasMessage('Failed to persist theme mode: light'), isTrue);
+        expect(container.read(themeControllerProvider).themeMode, equals(ThemeMode.dark));
+        expect(fakeLogging.hasMessage('Failed to persist theme mode: dark'), isTrue);
       });
 
       test('setCustomTheme updates state in-memory and logs error when storage write fails', () async {
@@ -424,8 +424,8 @@ void main() {
 
         // Should not throw even when storage throws raw exceptions on read
         final state = container.read(themeControllerProvider);
-        expect(state.preset, equals(ThemePreset.midnightBlack));
-        expect(state.themeMode, equals(ThemeMode.system));
+        expect(state.preset, equals(ThemePreset.nexaEmerald));
+        expect(state.themeMode, equals(ThemeMode.light));
         expect(fakeLogging.hasMessage('Failed to read theme preset from storage'), isTrue);
       });
     });
@@ -697,8 +697,8 @@ void main() {
 
         final state = await container.read(asyncThemeControllerProvider.future);
         expect(state, equals(ThemeState.initial));
-        expect(state.preset, equals(ThemePreset.midnightBlack));
-        expect(state.themeMode, equals(ThemeMode.system));
+        expect(state.preset, equals(ThemePreset.nexaEmerald));
+        expect(state.themeMode, equals(ThemeMode.light));
       });
     });
   });

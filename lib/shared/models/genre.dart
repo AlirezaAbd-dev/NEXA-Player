@@ -30,11 +30,11 @@ class Genre extends Equatable {
     }
 
     const palettes = <List<Color>>[
-      [Color(0xFF00E5FF), Color(0xFF651FFF)], // Cyan to Electric Purple
+      [Color(0xFF047857), Color(0xFF10B981)], // NEXA Emerald
       [Color(0xFFFF3D00), Color(0xFFFF9100)], // Lava Red to Orange
       [Color(0xFF00E676), Color(0xFF00B0FF)], // Emerald to Sky Blue
       [Color(0xFFE040FB), Color(0xFF7C4DFF)], // Magenta to Violet
-      [Color(0xFF2979FF), Color(0xFF00E5FF)], // Royal Blue to Cyan
+      [Color(0xFF0D9488), Color(0xFF34D399)], // Deep Teal to Mint
       [Color(0xFFFF1744), Color(0xFFF50057)], // Ruby to Hot Pink
       [Color(0xFFFFAB00), Color(0xFFFF3D00)], // Amber to Sunset
       [Color(0xFF651FFF), Color(0xFF00B0FF)], // Deep Purple to Azure
@@ -68,7 +68,7 @@ class Genre extends Equatable {
     if (colorsRaw is String && colorsRaw.isNotEmpty) {
       colors = colorsRaw.split(',').map((hex) {
         final val = int.tryParse(hex.trim(), radix: 16);
-        return val != null ? Color(val) : const Color(0xFF00E5FF);
+        return val != null ? Color(val) : const Color(0xFF059669);
       }).toList();
     } else if (colorsRaw is List<Color>) {
       colors = colorsRaw;

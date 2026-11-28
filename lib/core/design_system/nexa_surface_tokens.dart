@@ -97,13 +97,13 @@ class NexaSurfaceTokens extends ThemeExtension<NexaSurfaceTokens> {
   Color get onLevel3 => onL3;
   Color get onLevel4 => onL4;
 
-  /// Default Obsidian dark mode tonal tokens (smooth dark slate elevations).
+  /// Default dark mode tonal tokens aligned with NEXA frontend dark graphite surfaces.
   factory NexaSurfaceTokens.dark({Color? accent, Color? seedTint}) {
-    final effectiveAccent = accent ?? const Color(0xFF00E5FF);
-    const baseL0 = Color(0xFF12141C);
-    const baseL1 = Color(0xFF1A1D28);
-    const baseL2 = Color(0xFF222634);
-    const baseL3 = Color(0xFF2B3042);
+    final effectiveAccent = accent ?? const Color(0xFF34D399);
+    const baseL0 = Color(0xFF0B0D11);
+    const baseL1 = Color(0xFF13161C);
+    const baseL2 = Color(0xFF1B2028);
+    const baseL3 = Color(0xFF202530);
 
     final resolvedL2 = seedTint != null
         ? Color.alphaBlend(seedTint.withOpacity(0.04), baseL2)
@@ -119,16 +119,16 @@ class NexaSurfaceTokens extends ThemeExtension<NexaSurfaceTokens> {
       l2: resolvedL2,
       l3: resolvedL3,
       l4: effectiveAccent,
-      onL0: const Color(0xFFE6E9F2),
-      onL1: const Color(0xFFCFD4E2),
-      onL2: const Color(0xFFF3F5FA),
+      onL0: const Color(0xFFF8FAFC),
+      onL1: const Color(0xFFD4D4D8),
+      onL2: const Color(0xFFF8FAFC),
       onL3: const Color(0xFFFFFFFF),
       onL4: ThemeData.estimateBrightnessForColor(effectiveAccent) == Brightness.dark
           ? const Color(0xFFFFFFFF)
-          : const Color(0xFF050507),
+          : const Color(0xFF0B0D11),
       l3Shadow: const [
         BoxShadow(
-          color: Color(0x38000000),
+          color: Color(0x40000000),
           blurRadius: 16.0,
           offset: Offset(0, 4),
         ),
@@ -141,11 +141,11 @@ class NexaSurfaceTokens extends ThemeExtension<NexaSurfaceTokens> {
     );
   }
 
-  /// Daylight mode crisp tonal tokens with soft diffuse shadows.
+  /// Outdoor-readable daylight tonal tokens aligned with NEXA frontend light surfaces.
   factory NexaSurfaceTokens.light({Color? accent, Color? seedTint}) {
-    final effectiveAccent = accent ?? const Color(0xFF007AFF);
-    const baseL0 = Color(0xFFF4F5F7);
-    const baseL1 = Color(0xFFE8EAF0);
+    final effectiveAccent = accent ?? const Color(0xFF047857);
+    const baseL0 = Color(0xFFF5F7F8);
+    const baseL1 = Color(0xFFEDF1F3);
     const baseL2 = Color(0xFFFFFFFF);
     const baseL3 = Color(0xFFFFFFFF);
 
@@ -155,16 +155,16 @@ class NexaSurfaceTokens extends ThemeExtension<NexaSurfaceTokens> {
       l2: baseL2,
       l3: baseL3,
       l4: effectiveAccent,
-      onL0: const Color(0xFF1A1C22),
-      onL1: const Color(0xFF32353E),
-      onL2: const Color(0xFF111215),
-      onL3: const Color(0xFF111215),
+      onL0: const Color(0xFF09090B),
+      onL1: const Color(0xFF27272A),
+      onL2: const Color(0xFF09090B),
+      onL3: const Color(0xFF09090B),
       onL4: ThemeData.estimateBrightnessForColor(effectiveAccent) == Brightness.dark
           ? const Color(0xFFFFFFFF)
-          : const Color(0xFF050507),
+          : const Color(0xFF09090B),
       l3Shadow: const [
         BoxShadow(
-          color: Color(0x14000000),
+          color: Color(0x180F172A),
           blurRadius: 16.0,
           offset: Offset(0, 6),
         ),

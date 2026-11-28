@@ -8,14 +8,14 @@ import 'package:nexa_player/core/utils/contrast_validator.dart';
 
 void main() {
   group('NexaSurfaceTokens Unit Tests', () {
-    test('NexaSurfaceTokens.dark defaults conform to smooth dark slate L0-L4 specifications', () {
+    test('NexaSurfaceTokens.dark defaults conform to NEXA graphite L0-L4 specifications', () {
       final tokens = NexaSurfaceTokens.dark();
 
-      expect(tokens.l0, equals(const Color(0xFF12141C)));
-      expect(tokens.l1, equals(const Color(0xFF1A1D28)));
-      expect(tokens.l2, equals(const Color(0xFF222634)));
-      expect(tokens.l3, equals(const Color(0xFF2B3042)));
-      expect(tokens.l4, equals(const Color(0xFF00E5FF)));
+      expect(tokens.l0, equals(const Color(0xFF0B0D11)));
+      expect(tokens.l1, equals(const Color(0xFF13161C)));
+      expect(tokens.l2, equals(const Color(0xFF1B2028)));
+      expect(tokens.l3, equals(const Color(0xFF202530)));
+      expect(tokens.l4, equals(const Color(0xFF34D399)));
 
       // Verify WCAG AA contrast (>= 4.5:1) across all surface tiers
       expect(ContrastValidator.calculateContrastRatio(tokens.onL0, tokens.l0), greaterThanOrEqualTo(4.5));
@@ -46,16 +46,16 @@ void main() {
       expect(tokensWithTint.l1, equals(tokensWithoutTint.l1));
     });
 
-    test('NexaSurfaceTokens.light defaults conform to daylight specifications', () {
+    test('NexaSurfaceTokens.light defaults conform to NEXA outdoor daylight specifications', () {
       final tokens = NexaSurfaceTokens.light();
 
-      expect(tokens.l0, equals(const Color(0xFFF4F5F7)));
-      expect(tokens.l1, equals(const Color(0xFFE8EAF0)));
+      expect(tokens.l0, equals(const Color(0xFFF5F7F8)));
+      expect(tokens.l1, equals(const Color(0xFFEDF1F3)));
       expect(tokens.l2, equals(const Color(0xFFFFFFFF)));
       expect(tokens.l3, equals(const Color(0xFFFFFFFF)));
-      expect(tokens.l4, equals(const Color(0xFF007AFF)));
+      expect(tokens.l4, equals(const Color(0xFF047857)));
 
-      expect(tokens.onL0, equals(const Color(0xFF1A1C22)));
+      expect(tokens.onL0, equals(const Color(0xFF09090B)));
       expect(tokens.l3Shadow, isNotEmpty);
     });
 
@@ -99,14 +99,14 @@ void main() {
         brightness: Brightness.dark,
       );
       expect(darkTokens.l4, equals(palette.vibrant));
-      expect(darkTokens.l0, equals(const Color(0xFF12141C)));
+      expect(darkTokens.l0, equals(const Color(0xFF0B0D11)));
 
       final lightTokens = NexaSurfaceTokens.fromDynamicPalette(
         palette,
         brightness: Brightness.light,
       );
       expect(lightTokens.l4, equals(palette.vibrant));
-      expect(lightTokens.l0, equals(const Color(0xFFF4F5F7)));
+      expect(lightTokens.l0, equals(const Color(0xFFF5F7F8)));
 
       final oledTokens = NexaSurfaceTokens.fromDynamicPalette(
         palette,

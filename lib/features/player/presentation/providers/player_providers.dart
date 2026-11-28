@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/services/audio/audio_telemetry_service.dart';
 import '../../../../core/services/library/library_sync_bus.dart';
+import '../../../../core/services/session/app_session_persistence_service.dart';
 import '../../../../shared/models/track.dart';
 import '../../../../shared/services/storage/storage_service.dart';
 import '../../../library/domain/repositories/tracks_repository.dart';
@@ -69,6 +70,9 @@ final playerNotifierProvider =
   final audioHandler = getIt.isRegistered<NexaAudioHandler>()
       ? getIt<NexaAudioHandler>()
       : null;
+  final sessionService = getIt.isRegistered<AppSessionPersistenceService>()
+      ? getIt<AppSessionPersistenceService>()
+      : null;
 
   return PlayerNotifier(
     engine: engine,
@@ -80,6 +84,7 @@ final playerNotifierProvider =
     telemetryService: telemetry,
     syncBus: syncBus,
     audioHandler: audioHandler,
+    sessionService: sessionService,
   );
 });
 

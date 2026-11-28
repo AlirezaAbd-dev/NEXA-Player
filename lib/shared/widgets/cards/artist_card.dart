@@ -217,7 +217,7 @@ class _ArtistCardState extends State<ArtistCard> {
             ),
             Icon(
               Icons.chevron_right_rounded,
-              color: onSurfaceVariant.withOpacity(0.6),
+              color: onSurfaceVariant,
             ),
           ],
         ),

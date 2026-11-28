@@ -421,6 +421,31 @@ class PlaybackQueueImpl implements IPlaybackQueue {
   }
 
   @override
+  void restoreState(PlaybackQueueState restoredState) {
+    final tracks = List<Track>.from(restoredState.tracks);
+    final original = List<Track>.from(restoredState.originalTracks);
+    if (tracks.isEmpty) {
+      clear();
+      return;
+    }
+    final clampedIndex =
+        restoredState.currentIndex.clamp(0, tracks.length - 1);
+    final activeLegacyMode = restoredState.repeatMode
+        .toLegacyPlaybackMode(isShuffled: restoredState.isShuffled);
+    _emit(PlaybackQueueState(
+      tracks: tracks,
+      originalTracks: original.isNotEmpty ? original : tracks,
+      currentIndex: clampedIndex,
+      mode: activeLegacyMode,
+      repeatMode: restoredState.repeatMode,
+      isShuffled: restoredState.isShuffled,
+      queueContext: restoredState.queueContext,
+      queueVersion: _state.queueVersion + 1,
+      playNextIds: Set<String>.from(restoredState.playNextIds),
+    ));
+  }
+
+  @override
   void clear() {
     _emit(PlaybackQueueState(
       tracks: const [],

@@ -157,8 +157,19 @@ class _NexaSurfaceState extends State<NexaSurface> {
       border = Border.all(color: borderColor, width: widget.borderWidth);
     }
 
+    final isLight = Theme.of(context).brightness == Brightness.light;
     final effectiveShadow = widget.boxShadow ??
-        (widget.tier == NexaSurfaceTier.l3 ? tokens.l3Shadow : null);
+        (widget.tier == NexaSurfaceTier.l3
+            ? tokens.l3Shadow
+            : (isLight && widget.tier == NexaSurfaceTier.l2
+                ? const [
+                    BoxShadow(
+                      color: Color(0x0D0F172A),
+                      blurRadius: 8.0,
+                      offset: Offset(0, 2),
+                    ),
+                  ]
+                : null));
 
     final decoration = BoxDecoration(
       color: widget.gradient == null ? effectiveBg : null,

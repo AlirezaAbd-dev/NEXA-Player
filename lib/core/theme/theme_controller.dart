@@ -30,10 +30,10 @@ class ThemeController extends Notifier<ThemeState> {
   /// Loads and validates persisted theme settings from [IStorageService].
   ///
   /// Any corrupted, missing, or unparseable values fall back gracefully
-  /// to Midnight Black and System mode.
+  /// to NEXA Emerald and Light (outdoor-visible) mode.
   ThemeState _loadInitialState() {
-    ThemePreset resolvedPreset = ThemePreset.midnightBlack;
-    ThemeMode resolvedMode = ThemeMode.system;
+    ThemePreset resolvedPreset = ThemePreset.nexaEmerald;
+    ThemeMode resolvedMode = ThemeMode.light;
     CustomThemeData? resolvedCustomTheme;
 
     // 1. Read Theme Preset
@@ -51,7 +51,7 @@ class ThemeController extends Notifier<ThemeState> {
       }
     } catch (e) {
       _logger.warning('Failed to read theme preset from storage: $e');
-      resolvedPreset = ThemePreset.midnightBlack;
+      resolvedPreset = ThemePreset.nexaEmerald;
     }
 
     // 2. Read Theme Mode
@@ -69,7 +69,7 @@ class ThemeController extends Notifier<ThemeState> {
       }
     } catch (e) {
       _logger.warning('Failed to read theme mode from storage: $e');
-      resolvedMode = ThemeMode.system;
+      resolvedMode = ThemeMode.light;
     }
 
     // 3. Read Custom Theme Data
@@ -86,7 +86,7 @@ class ThemeController extends Notifier<ThemeState> {
       _logger.warning('Failed to parse custom theme data from storage: $e');
       resolvedCustomTheme = null;
       if (resolvedPreset == ThemePreset.custom) {
-        resolvedPreset = ThemePreset.midnightBlack;
+        resolvedPreset = ThemePreset.nexaEmerald;
       }
     }
 
@@ -184,7 +184,7 @@ class ThemeController extends Notifier<ThemeState> {
       'light' => ThemeMode.light,
       'dark' => ThemeMode.dark,
       'system' => ThemeMode.system,
-      _ => ThemeMode.system,
+      _ => ThemeMode.light,
     };
   }
 }

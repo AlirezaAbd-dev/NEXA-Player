@@ -1,6 +1,8 @@
 import 'dart:math';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nexa_player/features/player/domain/entities/playback_state.dart';
+import 'package:nexa_player/features/player/domain/entities/queue_context.dart';
+import 'package:nexa_player/features/player/domain/services/playback_queue.dart';
 import 'package:nexa_player/features/player/data/services/playback_queue_impl.dart';
 import 'package:nexa_player/shared/models/track.dart';
 
@@ -181,6 +183,29 @@ void main() {
       expect(queue.state.tracks, isEmpty);
       expect(queue.state.currentIndex, -1);
       expect(queue.state.currentTrack, isNull);
+    });
+
+    test('restoreState preserves exact shuffled order, originalTracks, playNextIds, and context', () {
+      final restored = PlaybackQueueState(
+        tracks: [testTracks[3], testTracks[1], testTracks[0]],
+        originalTracks: testTracks,
+        currentIndex: 1,
+        repeatMode: NexaRepeatMode.nextListRepeatFirst,
+        isShuffled: true,
+        queueContext: const QueueContext.folder('/Music/Rock', title: 'Rock'),
+        playNextIds: {'track-0'},
+      );
+
+      queue.restoreState(restored);
+
+      expect(queue.state.tracks.map((t) => t.id).toList(), ['track-3', 'track-1', 'track-0']);
+      expect(queue.state.originalTracks.length, 5);
+      expect(queue.state.currentIndex, 1);
+      expect(queue.state.currentTrack?.id, 'track-1');
+      expect(queue.state.isShuffled, isTrue);
+      expect(queue.state.repeatMode, NexaRepeatMode.nextListRepeatFirst);
+      expect(queue.state.queueContext?.collectionId, '/Music/Rock');
+      expect(queue.state.playNextIds, {'track-0'});
     });
   });
 }

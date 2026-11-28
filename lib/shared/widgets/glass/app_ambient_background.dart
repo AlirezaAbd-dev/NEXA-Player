@@ -118,8 +118,8 @@ class _AtmosphericBloomPainter extends CustomPainter {
     final topPaint = Paint()
       ..shader = RadialGradient(
         colors: [
-          primary.withOpacity(isDark ? 0.16 : 0.08),
-          primary.withOpacity(isDark ? 0.05 : 0.02),
+          primary.withOpacity(isDark ? 0.14 : 0.045),
+          primary.withOpacity(isDark ? 0.04 : 0.01),
           Colors.transparent,
         ],
         stops: const [0.0, 0.55, 1.0],

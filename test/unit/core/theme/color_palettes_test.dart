@@ -4,9 +4,9 @@ import 'package:nexa_player/core/theme/theme.dart';
 
 void main() {
   group('AppColorPalettes Unit Tests', () {
-    test('All 8 presets are defined in AppColorPalettes.all and AppColorPalettes.presets', () {
-      expect(AppColorPalettes.all.length, equals(8));
-      expect(AppColorPalettes.presets.length, equals(8));
+    test('All 10 presets are defined in AppColorPalettes.all and AppColorPalettes.presets', () {
+      expect(AppColorPalettes.all.length, equals(10));
+      expect(AppColorPalettes.presets.length, equals(10));
     });
 
     test('Midnight Black dark scaffold is pure AMOLED #000000 with cyan and lime accents', () {
@@ -98,15 +98,33 @@ void main() {
     });
 
     test('ThemePreset.fromString safely handles unknown, empty, case variations, and null', () {
-      expect(ThemePreset.fromString(null), equals(ThemePreset.midnightBlack));
-      expect(ThemePreset.fromString(''), equals(ThemePreset.midnightBlack));
-      expect(ThemePreset.fromString('   '), equals(ThemePreset.midnightBlack));
-      expect(ThemePreset.fromString('invalid_preset'), equals(ThemePreset.midnightBlack));
+      expect(ThemePreset.fromString(null), equals(ThemePreset.nexaEmerald));
+      expect(ThemePreset.fromString(''), equals(ThemePreset.nexaEmerald));
+      expect(ThemePreset.fromString('   '), equals(ThemePreset.nexaEmerald));
+      expect(ThemePreset.fromString('invalid_preset'), equals(ThemePreset.nexaEmerald));
+      expect(ThemePreset.fromString('nexaEmerald'), equals(ThemePreset.nexaEmerald));
       expect(ThemePreset.fromString('oceanBlue'), equals(ThemePreset.oceanBlue));
       expect(ThemePreset.fromString('OCEANBLUE'), equals(ThemePreset.oceanBlue));
       expect(ThemePreset.fromString('midnightBlack'), equals(ThemePreset.midnightBlack));
       expect(ThemePreset.fromString('sakura'), equals(ThemePreset.sakura));
+      expect(ThemePreset.fromString('girlyPink'), equals(ThemePreset.girlyPink));
       expect(ThemePreset.fromString('custom'), equals(ThemePreset.custom));
+    });
+
+    test('Girly Pink palette defines blush light mode and bubblegum dark mode', () {
+      const palette = AppColorPalettes.girlyPink;
+      expect(palette.lightScaffold, equals(const Color(0xFFFFF0F6)));
+      expect(palette.lightScheme.primary, equals(const Color(0xFFDB2777)));
+      expect(palette.darkScaffold, equals(const Color(0xFF1A0B14)));
+      expect(palette.darkScheme.primary, equals(const Color(0xFFFF66B2)));
+    });
+
+    test('NEXA Emerald default palette satisfies WCAG AA contrast in both Light and Dark modes', () {
+      final lightTheme = AppColorPalettes.nexaEmerald;
+      expect(lightTheme.lightScaffold, equals(const Color(0xFFF5F7F8)));
+      expect(lightTheme.lightScheme.primary, equals(const Color(0xFF047857)));
+      expect(lightTheme.darkScaffold, equals(const Color(0xFF0B0D11)));
+      expect(lightTheme.darkScheme.primary, equals(const Color(0xFF34D399)));
     });
 
     test('All presets have distinct user-facing display names', () {

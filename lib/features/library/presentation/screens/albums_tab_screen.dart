@@ -7,6 +7,7 @@ import 'package:nexa_player/core/constants/phase2_keys.dart';
 import 'package:nexa_player/core/design_system/app_spacing.dart';
 import 'package:nexa_player/core/design_system/app_typography.dart';
 import 'package:nexa_player/core/l10n/locale_controller.dart';
+import 'package:nexa_player/core/services/session/session_tab_state_helper.dart';
 import 'package:nexa_player/features/library/domain/repositories/albums_repository.dart';
 import 'package:nexa_player/features/library/presentation/providers/library_providers.dart';
 import 'package:nexa_player/features/library/presentation/screens/album_detail_screen.dart';
@@ -23,11 +24,30 @@ class AlbumsTabScreen extends ConsumerStatefulWidget {
   ConsumerState<AlbumsTabScreen> createState() => _AlbumsTabScreenState();
 }
 
-class _AlbumsTabScreenState extends ConsumerState<AlbumsTabScreen> {
+class _AlbumsTabScreenState extends ConsumerState<AlbumsTabScreen>
+    with SessionScrollPersistenceMixin {
+  final ScrollController _scrollController = ScrollController();
   int? _customColumns;
   bool _isScaling = false;
-  AlbumSortBy _sortBy = AlbumSortBy.title;
-  bool _ascending = true;
+  late AlbumSortBy _sortBy;
+  late bool _ascending;
+
+  @override
+  void initState() {
+    super.initState();
+    _sortBy = SessionTabStateHelper.resolveSort(
+      'albums',
+      AlbumSortBy.values,
+      AlbumSortBy.title,
+    );
+    _ascending = SessionTabStateHelper.resolveAscending('albums');
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
 
   int _resolveColumnCount(double screenWidth) {
     if (_customColumns != null) return _customColumns!;
@@ -122,6 +142,7 @@ class _AlbumsTabScreenState extends ConsumerState<AlbumsTabScreen> {
                       _ascending = true;
                     }
                   });
+                  SessionTabStateHelper.saveSort('albums', _sortBy, _ascending);
                 },
                 options: [
                   NexaSortOption(value: AlbumSortBy.title, label: context.l10n.sortTitle),
@@ -173,32 +194,43 @@ class _AlbumsTabScreenState extends ConsumerState<AlbumsTabScreen> {
                     );
                   }
 
-                  return GridView.builder(
-                    key: Phase2Keys.albumsGrid,
-                    padding:
-                        nexaScrollPadding(context, horizontal: 4.0, top: 12.0),
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: columns,
-                      crossAxisSpacing: AppSpacing.md,
-                      mainAxisSpacing: AppSpacing.md,
-                      childAspectRatio: aspectRatio,
+                  scheduleScrollRestoreOnce(_scrollController, 'albums');
+
+                  return NotificationListener<ScrollNotification>(
+                    onNotification: (n) =>
+                        handleScrollNotification(n, 'albums'),
+                    child: GridView.builder(
+                      key: Phase2Keys.albumsGrid,
+                      controller: _scrollController,
+                      padding: nexaScrollPadding(
+                        context,
+                        horizontal: 4.0,
+                        top: 12.0,
+                      ),
+                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: columns,
+                        crossAxisSpacing: AppSpacing.md,
+                        mainAxisSpacing: AppSpacing.md,
+                        childAspectRatio: aspectRatio,
+                      ),
+                      itemCount: albums.length,
+                      itemBuilder: (context, index) {
+                        final album = albums[index];
+                        return AlbumCard.fromAlbum(
+                          key: Phase2Keys.albumCard(album.id),
+                          album: album,
+                          heroTag: 'album_art_${album.id}',
+                          mode: AlbumCardMode.grid,
+                          onTap: () => pushDetailScreen<void>(
+                            context,
+                            route: AppRoutes.albumDetail,
+                            extra: album,
+                            fallbackBuilder: (_) =>
+                                AlbumDetailScreen(album: album),
+                          ),
+                        );
+                      },
                     ),
-                    itemCount: albums.length,
-                    itemBuilder: (context, index) {
-                      final album = albums[index];
-                      return AlbumCard.fromAlbum(
-                        key: Phase2Keys.albumCard(album.id),
-                        album: album,
-                        heroTag: 'album_art_${album.id}',
-                        mode: AlbumCardMode.grid,
-                        onTap: () => pushDetailScreen<void>(
-                          context,
-                          route: AppRoutes.albumDetail,
-                          extra: album,
-                          fallbackBuilder: (_) => AlbumDetailScreen(album: album),
-                        ),
-                      );
-                    },
                   );
                 },
                 loading: () => const Center(child: CircularProgressIndicator()),

@@ -215,6 +215,9 @@ class _FakePlayerNotifier extends StateNotifier<PlaybackState>
   void refreshTrack(Track updatedTrack) {}
 
   @override
+  Future<void> flushSession() async {}
+
+  @override
   Future<void> toggleFavorite([Track? targetTrack]) async {}
 
   @override

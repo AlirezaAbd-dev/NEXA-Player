@@ -8,6 +8,7 @@ import 'package:nexa_player/core/design_system/app_spacing.dart';
 import 'package:nexa_player/core/design_system/app_typography.dart';
 import 'package:nexa_player/core/design_system/glass_tokens.dart';
 import 'package:nexa_player/core/l10n/locale_controller.dart';
+import 'package:nexa_player/core/services/session/session_tab_state_helper.dart';
 import 'package:nexa_player/core/services/storage_permission_orchestrator.dart';
 import 'package:nexa_player/core/services/storage_permission_service.dart';
 import 'package:nexa_player/features/library/domain/repositories/tracks_repository.dart';
@@ -36,21 +37,34 @@ class SongsTabScreen extends ConsumerStatefulWidget {
   ConsumerState<SongsTabScreen> createState() => _SongsTabScreenState();
 }
 
-class _SongsTabScreenState extends ConsumerState<SongsTabScreen> {
+class _SongsTabScreenState extends ConsumerState<SongsTabScreen>
+    with SessionScrollPersistenceMixin {
   final _searchController = TextEditingController();
-  TrackSortBy _sortBy = TrackSortBy.title;
-  bool _ascending = true;
-  String _searchQuery = '';
+  final ScrollController _scrollController = ScrollController();
+  late TrackSortBy _sortBy;
+  late bool _ascending;
+  late String _searchQuery;
 
   @override
   void initState() {
     super.initState();
+    _sortBy = SessionTabStateHelper.resolveSort(
+      'songs',
+      TrackSortBy.values,
+      TrackSortBy.title,
+    );
+    _ascending = SessionTabStateHelper.resolveAscending('songs');
+    _searchQuery = SessionTabStateHelper.resolveSongsSearchQuery();
+    if (_searchQuery.isNotEmpty) {
+      _searchController.text = _searchQuery;
+    }
     _searchController.addListener(() {
       final text = _searchController.text;
       if (text != _searchQuery) {
         setState(() {
           _searchQuery = text;
         });
+        SessionTabStateHelper.saveSongsSearchQuery(text);
       }
     });
   }
@@ -58,6 +72,7 @@ class _SongsTabScreenState extends ConsumerState<SongsTabScreen> {
   @override
   void dispose() {
     _searchController.dispose();
+    _scrollController.dispose();
     super.dispose();
   }
 
@@ -98,6 +113,7 @@ class _SongsTabScreenState extends ConsumerState<SongsTabScreen> {
                   _ascending = true;
                 }
               });
+              SessionTabStateHelper.saveSort('songs', _sortBy, _ascending);
             },
             options: [
               NexaSortOption(
@@ -271,13 +287,18 @@ class _SongsTabScreenState extends ConsumerState<SongsTabScreen> {
 
                   final activePlayingTrack = ref.watch(currentTrackProvider);
                   final isEnginePlaying = ref.watch(isPlayingProvider);
+                  scheduleScrollRestoreOnce(_scrollController, 'songs');
 
-                  return ActiveTrackAutoScrollScope(
-                    trackIds: tracks.map((t) => t.id).toList(growable: false),
-                    activeTrackId: activePlayingTrack?.id,
-                    builder: (context, scrollController) => ListView.builder(
-                      key: Phase2Keys.allSongsList,
-                      controller: scrollController,
+                  return NotificationListener<ScrollNotification>(
+                    onNotification: (n) => handleScrollNotification(n, 'songs'),
+                    child: ActiveTrackAutoScrollScope(
+                      controller: _scrollController,
+                      trackIds:
+                          tracks.map((t) => t.id).toList(growable: false),
+                      activeTrackId: activePlayingTrack?.id,
+                      builder: (context, scrollController) => ListView.builder(
+                        key: Phase2Keys.allSongsList,
+                        controller: scrollController,
                       padding:
                           nexaScrollPadding(context, horizontal: 0.0, top: 0.0),
                       itemCount: tracks.length,
@@ -448,6 +469,7 @@ class _SongsTabScreenState extends ConsumerState<SongsTabScreen> {
                       );
                     },
                   ),
+                ),
                 );
                 },
                 loading: () => const Center(

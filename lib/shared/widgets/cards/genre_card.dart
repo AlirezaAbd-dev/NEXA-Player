@@ -62,11 +62,11 @@ class GenreCard extends StatelessWidget {
     }
 
     const curatedGradients = <List<Color>>[
-      [Color(0xFF00E5FF), Color(0xFF651FFF)], // Cyan to Electric Violet
+      [Color(0xFF047857), Color(0xFF10B981)], // NEXA Emerald
       [Color(0xFFFF3D00), Color(0xFFFF9100)], // Lava to Orange
       [Color(0xFF00E676), Color(0xFF00B0FF)], // Emerald to Azure
       [Color(0xFFE040FB), Color(0xFF7C4DFF)], // Magenta to Violet
-      [Color(0xFF2979FF), Color(0xFF00E5FF)], // Royal Blue to Cyan
+      [Color(0xFF0D9488), Color(0xFF34D399)], // Teal to Mint
       [Color(0xFFFF1744), Color(0xFFF50057)], // Ruby to Hot Pink
       [Color(0xFFFFAB00), Color(0xFFFF3D00)], // Amber to Fire
     ];

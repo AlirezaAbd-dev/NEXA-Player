@@ -5,6 +5,7 @@ import 'package:get_it/get_it.dart';
 import 'package:nexa_player/core/services/artwork/artwork_resolution_service.dart';
 import 'package:nexa_player/core/services/audio/audio_telemetry_service.dart';
 import 'package:nexa_player/core/services/library/library_sync_bus.dart';
+import 'package:nexa_player/core/services/session/app_session_persistence_service.dart';
 import 'package:nexa_player/features/equalizer/data/services/native_equalizer_bridge.dart';
 import 'package:nexa_player/features/equalizer/data/services/pure_dart_equalizer_service.dart';
 import 'package:nexa_player/features/equalizer/domain/services/equalizer_service.dart';
@@ -92,6 +93,7 @@ Future<void> configureDependencies({
   IWaveformPreProcessor? waveformPreProcessor,
   ISearchRepository? searchRepository,
   ISettingsService? settingsService,
+  AppSessionPersistenceService? sessionPersistenceService,
   bool seedDemoData = false,
   bool initAudioService = false,
 }) async {
@@ -442,6 +444,21 @@ Future<void> configureDependencies({
       _purgeMockDataIfPresent(db, getIt<SharedPreferences>());
     }
   }
+
+  // 16. Session Persistence & Cold-Start Hydration
+  if (!getIt.isRegistered<AppSessionPersistenceService>()) {
+    final sessionService = sessionPersistenceService ??
+        AppSessionPersistenceService(
+          storageService: getIt<IStorageService>(),
+          tracksRepository: getIt<ITracksRepository>(),
+          albumsRepository: getIt<IAlbumsRepository>(),
+          artistsRepository: getIt<IArtistsRepository>(),
+          playlistsRepository: getIt<IPlaylistsRepository>(),
+          foldersRepository: getIt<IFoldersRepository>(),
+        );
+    await sessionService.preloadForStartup();
+    getIt.registerSingleton<AppSessionPersistenceService>(sessionService);
+  }
 }
 
 void _purgeMockDataIfPresent(IAppDatabase db, SharedPreferences prefs) {
@@ -580,6 +597,9 @@ void _seedDemoData(IAppDatabase db) {
 
 /// Clears all registrations in [getIt]. Used for test isolation.
 Future<void> resetDependencies() async {
+  if (getIt.isRegistered<AppSessionPersistenceService>()) {
+    getIt<AppSessionPersistenceService>().dispose();
+  }
   if (getIt.isRegistered<IAppDatabase>()) {
     final db = getIt<IAppDatabase>();
     if (!db.isClosed) {

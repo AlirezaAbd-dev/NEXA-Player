@@ -7,6 +7,7 @@ import 'package:nexa_player/core/constants/phase2_keys.dart';
 import 'package:nexa_player/core/design_system/app_spacing.dart';
 import 'package:nexa_player/core/design_system/app_typography.dart';
 import 'package:nexa_player/core/l10n/locale_controller.dart';
+import 'package:nexa_player/core/services/session/session_tab_state_helper.dart';
 import 'package:nexa_player/features/library/domain/repositories/artists_repository.dart';
 import 'package:nexa_player/features/library/presentation/providers/library_providers.dart';
 import 'package:nexa_player/features/library/presentation/screens/artist_detail_screen.dart';
@@ -23,9 +24,28 @@ class ArtistsTabScreen extends ConsumerStatefulWidget {
   ConsumerState<ArtistsTabScreen> createState() => _ArtistsTabScreenState();
 }
 
-class _ArtistsTabScreenState extends ConsumerState<ArtistsTabScreen> {
-  ArtistSortBy _sortBy = ArtistSortBy.name;
-  bool _ascending = true;
+class _ArtistsTabScreenState extends ConsumerState<ArtistsTabScreen>
+    with SessionScrollPersistenceMixin {
+  final ScrollController _scrollController = ScrollController();
+  late ArtistSortBy _sortBy;
+  late bool _ascending;
+
+  @override
+  void initState() {
+    super.initState();
+    _sortBy = SessionTabStateHelper.resolveSort(
+      'artists',
+      ArtistSortBy.values,
+      ArtistSortBy.name,
+    );
+    _ascending = SessionTabStateHelper.resolveAscending('artists');
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -73,6 +93,7 @@ class _ArtistsTabScreenState extends ConsumerState<ArtistsTabScreen> {
                   _ascending = true;
                 }
               });
+              SessionTabStateHelper.saveSort('artists', _sortBy, _ascending);
             },
             options: [
               NexaSortOption(value: ArtistSortBy.name, label: context.l10n.sortName),
@@ -112,11 +133,16 @@ class _ArtistsTabScreenState extends ConsumerState<ArtistsTabScreen> {
 
             final basePadding =
                 nexaScrollPadding(context, horizontal: 0.0, top: 8.0);
+            scheduleScrollRestoreOnce(_scrollController, 'artists');
             return Stack(
               children: [
                 // Direct-on-L0 Artist List (No repetitive boxed cards)
-                ListView.builder(
-                  key: Phase2Keys.artistsList,
+                NotificationListener<ScrollNotification>(
+                  onNotification: (n) =>
+                      handleScrollNotification(n, 'artists'),
+                  child: ListView.builder(
+                    key: Phase2Keys.artistsList,
+                    controller: _scrollController,
                   padding: EdgeInsetsDirectional.only(
                     start: basePadding.left,
                     end: 24.0,
@@ -141,6 +167,7 @@ class _ArtistsTabScreenState extends ConsumerState<ArtistsTabScreen> {
                       ),
                     );
                   },
+                  ),
                 ),
                 // Slim A-Z Fast-Scroll Scrubber Rail on end margin
                 PositionedDirectional(

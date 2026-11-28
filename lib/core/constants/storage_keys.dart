@@ -21,6 +21,9 @@ abstract final class StorageKeys {
   static const String shuffleEnabled = 'nexa_player_shuffle_enabled';
   static const String lastTrackId = 'nexa_player_last_track_id';
   static const String lastPositionMs = 'nexa_player_last_position_ms';
+  static const String sessionSnapshotJson = 'nexa_session_snapshot_v1';
+  static const String sessionLastRoute = 'nexa_session_last_route';
+  static const String sessionFolderStack = 'nexa_session_folder_stack';
 
   // Audio Engine & Equalizer
   static const String equalizerEnabled = 'nexa_eq_enabled';

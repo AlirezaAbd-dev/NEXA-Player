@@ -5,6 +5,7 @@ import 'package:permission_handler/permission_handler.dart';
 import '../../../../core/constants/storage_keys.dart';
 import '../../../../core/services/audio/audio_telemetry_service.dart';
 import '../../../../core/services/library/library_sync_bus.dart';
+import '../../../../core/services/session/app_session_persistence_service.dart';
 import '../../../../shared/models/track.dart';
 import '../../../../shared/services/storage/storage_service.dart';
 import '../../../library/domain/repositories/tracks_repository.dart';
@@ -29,6 +30,7 @@ class PlayerNotifier extends StateNotifier<PlaybackState> {
     IAudioTelemetryService? telemetryService,
     LibrarySyncBus? syncBus,
     NexaAudioHandler? audioHandler,
+    AppSessionPersistenceService? sessionService,
   })  : _engine = engine,
         _queue = queue,
         _sleepTimer = sleepTimer,
@@ -38,10 +40,12 @@ class PlayerNotifier extends StateNotifier<PlaybackState> {
         _telemetryService = telemetryService,
         _syncBus = syncBus,
         _audioHandler = audioHandler,
+        _sessionService = sessionService,
         super(_buildInitialState(queue, storageService)) {
     _syncInitialQueueModes();
     _bindStreams();
     _bindAudioHandler();
+    unawaited(_restoreSavedSession());
   }
 
   static PlaybackState _buildInitialState(
@@ -74,10 +78,12 @@ class PlayerNotifier extends StateNotifier<PlaybackState> {
   final IAudioTelemetryService? _telemetryService;
   final LibrarySyncBus? _syncBus;
   final NexaAudioHandler? _audioHandler;
+  final AppSessionPersistenceService? _sessionService;
   final List<StreamSubscription> _subscriptions = [];
   int _loadEpoch = 0;
   int _recordedPlayEpoch = -1;
   bool _checkedNotificationPermission = false;
+  bool _isRestoringPlayback = false;
 
   void _bindAudioHandler() {
     _audioHandler?.bindTransportCallbacks(
@@ -115,10 +121,109 @@ class PlayerNotifier extends StateNotifier<PlaybackState> {
     }
   }
 
+  void _persistPlaybackSnapshot({bool immediate = true}) {
+    if (_isRestoringPlayback) return;
+    final service = _sessionService;
+    if (service == null) return;
+    final q = _queue.state;
+    service.savePlaybackState(
+      queueTracks: q.tracks,
+      originalTracks: q.originalTracks,
+      playNextIds: q.playNextIds,
+      currentIndex: q.currentIndex,
+      currentTrack: state.currentTrack ?? q.currentTrack,
+      queueContext: q.queueContext,
+      positionMs: state.position.inMilliseconds,
+      speed: state.speed,
+      volume: state.volume,
+      isPlaying: state.isPlaying,
+      immediate: immediate,
+    );
+  }
+
+  /// Flushes complete playback session (track, queue, position, speed, volume) to disk.
+  Future<void> flushSession() async {
+    _persistPlaybackSnapshot(immediate: true);
+    await _sessionService?.flushNow();
+  }
+
+  Future<void> _restoreSavedSession() async {
+    final restored = _sessionService?.consumeRestoredPlayback();
+    if (restored == null || restored.tracks.isEmpty) return;
+
+    final track = restored.currentTrack ?? restored.tracks.first;
+    final epoch = ++_loadEpoch;
+    _isRestoringPlayback = true;
+    try {
+      _queue.restoreState(PlaybackQueueState(
+        tracks: restored.tracks,
+        originalTracks: restored.originalTracks,
+        currentIndex: restored.currentIndex,
+        repeatMode: state.repeatMode,
+        isShuffled: state.isShuffled,
+        queueContext: restored.queueContext,
+        playNextIds: restored.playNextIds,
+      ));
+
+      state = state.copyWith(
+        currentTrack: track,
+        status: PlaybackStatus.paused,
+        position: restored.position,
+        duration: track.duration,
+        volume: restored.volume,
+        speed: restored.speed,
+        queueVersion: _queue.state.queueVersion,
+      );
+      _audioHandler?.updateMediaTrack(track);
+
+      await _engine.load(track, autoPlay: false);
+      if (!mounted || epoch != _loadEpoch) return;
+
+      if ((restored.volume - 1.0).abs() > 0.001) {
+        await _engine.setVolume(restored.volume);
+        if (!mounted || epoch != _loadEpoch) return;
+      }
+      if ((restored.speed - 1.0).abs() > 0.001) {
+        await _engine.setSpeed(restored.speed);
+        if (!mounted || epoch != _loadEpoch) return;
+      }
+      if (restored.position > Duration.zero) {
+        await _engine.seek(restored.position);
+        if (!mounted || epoch != _loadEpoch) return;
+      }
+
+      final restoredDuration =
+          _engine.duration > Duration.zero ? _engine.duration : track.duration;
+      state = state.copyWith(
+        status: PlaybackStatus.paused,
+        position: restored.position,
+        duration: restoredDuration,
+        volume: restored.volume,
+        speed: restored.speed,
+        queueVersion: _queue.state.queueVersion,
+      );
+
+      if (restored.autoResumeOnStartup && restored.wasPlaying) {
+        _isRestoringPlayback = false;
+        await play();
+      }
+    } catch (_) {
+      // If restored audio file fails to load, keep UI safely paused without crashing boot.
+    } finally {
+      if (epoch == _loadEpoch) {
+        _isRestoringPlayback = false;
+      }
+    }
+  }
+
   void _bindStreams() {
     _subscriptions.add(
       _engine.statusStream.listen((status) {
+        if (_isRestoringPlayback) return;
         state = state.copyWith(status: status);
+        if (status == PlaybackStatus.playing || status == PlaybackStatus.paused) {
+          _persistPlaybackSnapshot(immediate: true);
+        }
         if (status == PlaybackStatus.completed) {
           _maybeRecordPlayCount(forceOnCompletion: true);
           skipNext();
@@ -128,13 +233,16 @@ class PlayerNotifier extends StateNotifier<PlaybackState> {
 
     _subscriptions.add(
       _engine.positionStream.listen((pos) {
+        if (_isRestoringPlayback) return;
         state = state.copyWith(position: pos);
+        _sessionService?.updatePlaybackPosition(pos.inMilliseconds);
         _maybeRecordPlayCount();
       }),
     );
 
     _subscriptions.add(
       _engine.durationStream.listen((dur) {
+        if (_isRestoringPlayback) return;
         state = state.copyWith(duration: dur);
       }),
     );
@@ -147,13 +255,17 @@ class PlayerNotifier extends StateNotifier<PlaybackState> {
 
     _subscriptions.add(
       _engine.volumeStream.listen((vol) {
+        if (_isRestoringPlayback) return;
         state = state.copyWith(volume: vol);
+        _sessionService?.updatePlaybackControls(volume: vol);
       }),
     );
 
     _subscriptions.add(
       _engine.speedStream.listen((spd) {
+        if (_isRestoringPlayback) return;
         state = state.copyWith(speed: spd);
+        _sessionService?.updatePlaybackControls(speed: spd);
       }),
     );
 
@@ -167,6 +279,9 @@ class PlayerNotifier extends StateNotifier<PlaybackState> {
           queueVersion: qState.queueVersion,
           clearCurrentTrack: qState.currentTrack == null,
         );
+        if (!_isRestoringPlayback) {
+          _persistPlaybackSnapshot(immediate: true);
+        }
       }),
     );
   }
@@ -221,13 +336,16 @@ class PlayerNotifier extends StateNotifier<PlaybackState> {
 
   Future<void> _loadAndPlay(Track track) async {
     _requestAndroidNotificationPermissionOnce();
+    _isRestoringPlayback = false;
     final epoch = ++_loadEpoch;
     state = state.copyWith(
       currentTrack: track,
+      position: Duration.zero,
       queueVersion: _queue.state.queueVersion,
       status: PlaybackStatus.loading,
     );
     _audioHandler?.updateMediaTrack(track);
+    _persistPlaybackSnapshot(immediate: true);
 
     if (_telemetryService != null &&
         ((track.bitrate ?? 0) <= 0 ||
@@ -252,6 +370,7 @@ class PlayerNotifier extends StateNotifier<PlaybackState> {
       status: _engine.status,
       queueVersion: _queue.state.queueVersion,
     );
+    _persistPlaybackSnapshot(immediate: true);
   }
 
   /// Toggles playback between playing and paused.
@@ -272,24 +391,32 @@ class PlayerNotifier extends StateNotifier<PlaybackState> {
     }
     await _engine.play();
     state = state.copyWith(status: _engine.status);
+    _persistPlaybackSnapshot(immediate: true);
   }
 
   /// Pauses playback.
   Future<void> pause() async {
     await _engine.pause();
     state = state.copyWith(status: _engine.status);
+    _persistPlaybackSnapshot(immediate: true);
   }
 
   /// Stops playback.
   Future<void> stop() async {
+    _isRestoringPlayback = false;
     ++_loadEpoch;
     await _engine.stop();
     state = state.copyWith(status: _engine.status);
+    _persistPlaybackSnapshot(immediate: true);
   }
 
   /// Seeks to [position].
   Future<void> seek(Duration position) async {
     await _engine.seek(position);
+    if (!_isRestoringPlayback) {
+      state = state.copyWith(position: position);
+      _persistPlaybackSnapshot(immediate: true);
+    }
   }
 
   /// Advances to the next track in the queue or transitions to the next

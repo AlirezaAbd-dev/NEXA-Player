@@ -10,6 +10,7 @@ import '../../../../core/design_system/app_typography.dart';
 import '../../../../core/design_system/glass_tokens.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/locale_controller.dart';
+import '../../../../core/services/session/session_tab_state_helper.dart';
 import '../../../../core/services/storage_permission_orchestrator.dart';
 import '../../../../core/services/storage_permission_service.dart';
 import '../../../../core/utils/contrast_validator.dart';
@@ -61,10 +62,13 @@ enum _FolderSortBy {
   dateAdded,
 }
 
-class _FoldersTabScreenState extends ConsumerState<FoldersTabScreen> {
+class _FoldersTabScreenState extends ConsumerState<FoldersTabScreen>
+    with SessionScrollPersistenceMixin {
   final List<String> _navigationStack = [];
-  _FolderSortBy _sortBy = _FolderSortBy.title;
-  bool _ascending = true;
+  final ScrollController _rootScrollController = ScrollController();
+  final ScrollController _contentsScrollController = ScrollController();
+  late _FolderSortBy _sortBy;
+  late bool _ascending;
 
   List<FolderNode> _sortFolders(List<FolderNode> input) {
     final copy = List<FolderNode>.from(input);
@@ -108,9 +112,28 @@ class _FoldersTabScreenState extends ConsumerState<FoldersTabScreen> {
   @override
   void initState() {
     super.initState();
+    _sortBy = SessionTabStateHelper.resolveSort(
+      'folders',
+      _FolderSortBy.values,
+      _FolderSortBy.title,
+    );
+    _ascending = SessionTabStateHelper.resolveAscending('folders');
     if (widget.initialPath != null && widget.initialPath!.isNotEmpty) {
       _navigationStack.add(widget.initialPath!);
+      activeSessionService?.saveFolderNavigationStack(_navigationStack);
+    } else {
+      final restored = activeSessionService?.restoredFolderStack;
+      if (restored != null && restored.isNotEmpty) {
+        _navigationStack.addAll(restored);
+      }
     }
+  }
+
+  @override
+  void dispose() {
+    _rootScrollController.dispose();
+    _contentsScrollController.dispose();
+    super.dispose();
   }
 
   String? get _currentPath =>
@@ -126,11 +149,32 @@ class _FoldersTabScreenState extends ConsumerState<FoldersTabScreen> {
     return null;
   }
 
+  void _reconcileStaleFolderStack(List<FolderNode> roots) {
+    if (_navigationStack.isEmpty || roots.isEmpty) return;
+    final validPrefix = <String>[];
+    for (final path in _navigationStack) {
+      final exists = roots.any((r) => r.findByPath(path) != null);
+      if (!exists) break;
+      validPrefix.add(path);
+    }
+    if (validPrefix.length == _navigationStack.length) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      setState(() {
+        _navigationStack
+          ..clear()
+          ..addAll(validPrefix);
+      });
+      activeSessionService?.saveFolderNavigationStack(_navigationStack);
+    });
+  }
+
   void _enterFolder(FolderNode folder) {
     HapticFeedback.selectionClick();
     setState(() {
       _navigationStack.add(folder.path);
     });
+    activeSessionService?.saveFolderNavigationStack(_navigationStack);
   }
 
   void _navigateUp() {
@@ -139,6 +183,7 @@ class _FoldersTabScreenState extends ConsumerState<FoldersTabScreen> {
     setState(() {
       _navigationStack.removeLast();
     });
+    activeSessionService?.saveFolderNavigationStack(_navigationStack);
   }
 
   void _navigateToRoot() {
@@ -147,6 +192,7 @@ class _FoldersTabScreenState extends ConsumerState<FoldersTabScreen> {
     setState(() {
       _navigationStack.clear();
     });
+    activeSessionService?.saveFolderNavigationStack(_navigationStack);
   }
 
   void _navigateToStackIndex(int index) {
@@ -155,6 +201,7 @@ class _FoldersTabScreenState extends ConsumerState<FoldersTabScreen> {
     setState(() {
       _navigationStack.removeRange(index + 1, _navigationStack.length);
     });
+    activeSessionService?.saveFolderNavigationStack(_navigationStack);
   }
 
   String _extractExtension(String name) {
@@ -301,6 +348,7 @@ class _FoldersTabScreenState extends ConsumerState<FoldersTabScreen> {
                     _ascending = true;
                   }
                 });
+                SessionTabStateHelper.saveSort('folders', _sortBy, _ascending);
               },
               options: [
                 NexaSortOption(
@@ -367,27 +415,37 @@ class _FoldersTabScreenState extends ConsumerState<FoldersTabScreen> {
                       colorScheme,
                     );
                   }
+                  if (_navigationStack.isNotEmpty) {
+                    _reconcileStaleFolderStack(folders);
+                  }
 
                   final sortedRoots = _sortFolders(folders);
+                  const rootScrollKey = 'folders:root';
+                  scheduleScrollRestoreOnce(_rootScrollController, rootScrollKey);
 
                   // Root View: Folders ONLY (no auto-expanding tiles or loose songs)
-                  return ListView.builder(
-                    key: Phase2Keys.foldersTreeView,
-                    padding:
-                        nexaScrollPadding(context, horizontal: 0.0, top: 0.0),
-                    itemCount: sortedRoots.length,
-                    itemBuilder: (context, index) {
-                      final folder = sortedRoots[index];
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                        child: _buildFolderCard(
-                          context,
-                          folder: folder,
-                          surfaceTokens: surfaceTokens,
-                          colorScheme: colorScheme,
-                        ),
-                      );
-                    },
+                  return NotificationListener<ScrollNotification>(
+                    onNotification: (n) =>
+                        handleScrollNotification(n, rootScrollKey),
+                    child: ListView.builder(
+                      key: Phase2Keys.foldersTreeView,
+                      controller: _rootScrollController,
+                      padding:
+                          nexaScrollPadding(context, horizontal: 0.0, top: 0.0),
+                      itemCount: sortedRoots.length,
+                      itemBuilder: (context, index) {
+                        final folder = sortedRoots[index];
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                          child: _buildFolderCard(
+                            context,
+                            folder: folder,
+                            surfaceTokens: surfaceTokens,
+                            colorScheme: colorScheme,
+                          ),
+                        );
+                      },
+                    ),
                   );
                 },
                 loading: () => const Center(child: CircularProgressIndicator()),
@@ -618,17 +676,30 @@ class _FoldersTabScreenState extends ConsumerState<FoldersTabScreen> {
         const SizedBox(height: AppSpacing.sm),
 
         Expanded(
-          child: ActiveTrackAutoScrollScope(
-            trackIds:
-                sortedFiles.map((f) => f.trackId ?? f.path).toList(growable: false),
-            activeTrackId: activeFileKey,
-            indexOffset: subCount,
-            builder: (context, scrollController) => ListView.builder(
-              key: const ValueKey('folder_contents_list'),
-              controller: scrollController,
-              padding: nexaScrollPadding(context, horizontal: 0.0, top: 0.0),
-              itemCount: totalItems,
-              itemBuilder: (context, index) {
+          child: Builder(
+            builder: (context) {
+              final folderScrollKey = 'folders:${folder.path}';
+              scheduleScrollRestoreOnce(
+                _contentsScrollController,
+                folderScrollKey,
+              );
+              return NotificationListener<ScrollNotification>(
+                onNotification: (n) =>
+                    handleScrollNotification(n, folderScrollKey),
+                child: ActiveTrackAutoScrollScope(
+                  controller: _contentsScrollController,
+                  trackIds: sortedFiles
+                      .map((f) => f.trackId ?? f.path)
+                      .toList(growable: false),
+                  activeTrackId: activeFileKey,
+                  indexOffset: subCount,
+                  builder: (context, scrollController) => ListView.builder(
+                    key: const ValueKey('folder_contents_list'),
+                    controller: scrollController,
+                    padding:
+                        nexaScrollPadding(context, horizontal: 0.0, top: 0.0),
+                    itemCount: totalItems,
+                    itemBuilder: (context, index) {
                 // Direct subfolders first
                 if (index < subCount) {
                   final sub = sortedSubFolders[index];
@@ -835,8 +906,11 @@ class _FoldersTabScreenState extends ConsumerState<FoldersTabScreen> {
                     ),
                   ),
                 );
-              },
-            ),
+                },
+                ),
+                ),
+              );
+            },
           ),
         ),
       ],

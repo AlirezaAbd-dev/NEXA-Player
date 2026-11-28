@@ -3,6 +3,7 @@ import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/l10n/locale_controller.dart';
+import '../core/services/session/session_tab_state_helper.dart';
 import '../core/theme/app_theme.dart';
 import '../core/theme/theme_controller.dart';
 import '../features/player/data/services/lockscreen_service.dart';
@@ -26,10 +27,47 @@ class NexaPlayerApp extends ConsumerStatefulWidget {
 
 class _NexaPlayerAppState extends ConsumerState<NexaPlayerApp> {
   StreamSubscription<bool>? _notificationClickSub;
+  AppLifecycleListener? _lifecycleListener;
+
+  void _flushSession() {
+    if (!mounted) return;
+    unawaited(ref.read(playerNotifierProvider.notifier).flushSession());
+  }
+
+  void _restorePendingOverlayRoute({int attempt = 0}) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final service = activeSessionService;
+      if (service == null) return;
+      if (appRouter.routerDelegate.navigatorKey.currentState == null) {
+        if (attempt < 5) {
+          _restorePendingOverlayRoute(attempt: attempt + 1);
+        }
+        return;
+      }
+      final pending = service.consumePendingPushedRoute();
+      if (pending != null) {
+        final config = appRouter.routerDelegate.currentConfiguration;
+        final currentPath = config.matches.isNotEmpty
+            ? config.last.matchedLocation
+            : config.uri.path;
+        if (currentPath != pending.route) {
+          appRouter.push(pending.route, extra: pending.extra);
+        }
+      }
+    });
+  }
 
   @override
   void initState() {
     super.initState();
+    _lifecycleListener = AppLifecycleListener(
+      onInactive: _flushSession,
+      onPause: _flushSession,
+      onHide: _flushSession,
+      onDetach: _flushSession,
+    );
+    _restorePendingOverlayRoute();
     _notificationClickSub = AudioService.notificationClicked.listen((clicked) {
       if (!clicked || !mounted) return;
       final currentPath = appRouter.state.uri.path;
@@ -50,6 +88,7 @@ class _NexaPlayerAppState extends ConsumerState<NexaPlayerApp> {
 
   @override
   void dispose() {
+    _lifecycleListener?.dispose();
     LockscreenService.unregisterOpenHandler();
     _notificationClickSub?.cancel();
     super.dispose();

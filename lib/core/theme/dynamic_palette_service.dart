@@ -46,13 +46,13 @@ class ExtractedPalette {
   /// High-luminance specular highlight.
   Color get specular => ensureContrast(lightVibrant, const Color(0xFF050507), minRatio: 4.5);
 
-  /// Canonical default fallback palette (Neon Cyan & Electric Orchid).
+  /// Canonical default fallback palette (NEXA Cyber Emerald).
   static const fallback = ExtractedPalette(
-    dominant: Color(0xFF00E5FF),
-    vibrant: Color(0xFFD946EF),
+    dominant: Color(0xFF059669),
+    vibrant: Color(0xFF10B981),
     muted: Color(0xFF334155),
-    darkVibrant: Color(0xFF0D1B2A),
-    lightVibrant: Color(0xFFE0F2FE),
+    darkVibrant: Color(0xFF0B2220),
+    lightVibrant: Color(0xFFD1FAE5),
   );
 
   /// Linearly interpolates between two palettes.

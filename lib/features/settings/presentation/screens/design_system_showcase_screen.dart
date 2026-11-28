@@ -300,7 +300,7 @@ class DesignSystemShowcaseScreen extends ConsumerWidget {
                 label: 'Midnight Black',
                 preset: ThemePreset.midnightBlack,
                 isSelected: activePreset == ThemePreset.midnightBlack,
-                accentColor: const Color(0xFF00E5FF),
+                accentColor: const Color(0xFF10B981),
               ),
               _presetChip(
                 ref: ref,

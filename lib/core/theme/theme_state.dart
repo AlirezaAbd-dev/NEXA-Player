@@ -7,24 +7,24 @@ import 'theme_preset.dart';
 /// and custom HSL palette parameters.
 class ThemeState extends Equatable {
   const ThemeState({
-    this.preset = ThemePreset.midnightBlack,
-    this.themeMode = ThemeMode.system,
+    this.preset = ThemePreset.nexaEmerald,
+    this.themeMode = ThemeMode.light,
     this.customTheme,
   });
 
   /// The active theme preset.
   final ThemePreset preset;
 
-  /// The active brightness mode (system, light, or dark).
+  /// The active brightness mode (light, dark, or system).
   final ThemeMode themeMode;
 
   /// Custom HSL theme configuration, non-null when [preset] is [ThemePreset.custom].
   final CustomThemeData? customTheme;
 
-  /// Canonical initial default state: AMOLED Midnight Black with System ThemeMode.
+  /// Canonical initial default state: Outdoor-readable NEXA Emerald in Light mode.
   static const ThemeState initial = ThemeState(
-    preset: ThemePreset.midnightBlack,
-    themeMode: ThemeMode.system,
+    preset: ThemePreset.nexaEmerald,
+    themeMode: ThemeMode.light,
     customTheme: null,
   );
 

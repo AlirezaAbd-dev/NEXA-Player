@@ -18,6 +18,7 @@ abstract final class _Keys {
   static const Key themeCardMidnight = ValueKey('theme_card_midnight_black');
   static const Key themeCardDeepSpace = ValueKey('theme_card_deep_space');
   static const Key themeCardSakura = ValueKey('theme_card_sakura');
+  static const Key themeCardGirlyPink = ValueKey('theme_card_girly_pink');
   static const Key themeCardOceanBlue = ValueKey('theme_card_ocean_blue');
   static const Key themeCardForestGreen = ValueKey('theme_card_forest_green');
   static const Key themeCardLava = ValueKey('theme_card_lava');
@@ -56,15 +57,18 @@ class ThemePickerScreen extends ConsumerWidget {
     WidgetRef ref,
     ThemeState themeState,
   ) {
-    return ListView(
+    return SingleChildScrollView(
       padding: nexaScrollPadding(context, horizontal: 16, top: 12),
-      children: [
-        _buildModeSelector(context, ref, themeState),
-        const SizedBox(height: 20),
-        _buildDynamicPaletteSection(context, ref),
-        const SizedBox(height: 20),
-        _buildPresetSection(context, ref, themeState),
-      ],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _buildModeSelector(context, ref, themeState),
+          const SizedBox(height: 20),
+          _buildDynamicPaletteSection(context, ref),
+          const SizedBox(height: 20),
+          _buildPresetSection(context, ref, themeState),
+        ],
+      ),
     );
   }
 
@@ -117,7 +121,7 @@ class ThemePickerScreen extends ConsumerWidget {
           ),
           Switch.adaptive(
             value: isDynamicEnabled,
-            activeColor: Colors.white,
+            activeColor: colorScheme.onPrimary,
             activeTrackColor: primaryColor,
             onChanged: (val) {
               ref.read(dynamicThemeEnabledProvider.notifier).setEnabled(val);
@@ -152,19 +156,7 @@ class ThemePickerScreen extends ConsumerWidget {
           children: [
             Expanded(
               child: _buildModeButton(
-                key: _Keys.themeModeDark,
-                label: 'Dark',
-                icon: Icons.dark_mode_rounded,
-                isSelected: activeMode == ThemeMode.dark,
-                primaryColor: primaryColor,
-                onTap: () => ref
-                    .read(themeControllerProvider.notifier)
-                    .setThemeMode(ThemeMode.dark),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: _buildModeButton(
+                context: context,
                 key: _Keys.themeModeLight,
                 label: 'Light',
                 icon: Icons.light_mode_rounded,
@@ -178,6 +170,21 @@ class ThemePickerScreen extends ConsumerWidget {
             const SizedBox(width: 8),
             Expanded(
               child: _buildModeButton(
+                context: context,
+                key: _Keys.themeModeDark,
+                label: 'Dark',
+                icon: Icons.dark_mode_rounded,
+                isSelected: activeMode == ThemeMode.dark,
+                primaryColor: primaryColor,
+                onTap: () => ref
+                    .read(themeControllerProvider.notifier)
+                    .setThemeMode(ThemeMode.dark),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: _buildModeButton(
+                context: context,
                 key: _Keys.themeModeSystem,
                 label: 'System',
                 icon: Icons.brightness_auto_rounded,
@@ -195,6 +202,7 @@ class ThemePickerScreen extends ConsumerWidget {
   }
 
   Widget _buildModeButton({
+    required BuildContext context,
     required Key key,
     required String label,
     required IconData icon,
@@ -202,6 +210,7 @@ class ThemePickerScreen extends ConsumerWidget {
     required Color primaryColor,
     required VoidCallback onTap,
   }) {
+    final onPrimary = Theme.of(context).colorScheme.onPrimary;
     return ElevatedButton.icon(
       key: key,
       onPressed: onTap,
@@ -210,7 +219,7 @@ class ThemePickerScreen extends ConsumerWidget {
       style: ElevatedButton.styleFrom(
         padding: const EdgeInsets.symmetric(vertical: 12),
         backgroundColor: isSelected ? primaryColor : null,
-        foregroundColor: isSelected ? Colors.white : null,
+        foregroundColor: isSelected ? onPrimary : null,
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(GlassTokens.radiusSmall),
@@ -254,6 +263,18 @@ class ThemePickerScreen extends ConsumerWidget {
                 childAspectRatio: 0.98,
               ),
               children: [
+                // 0. NEXA Emerald (Default · Outdoor Visible)
+                ThemePresetCard(
+                  key: const ValueKey('theme_card_nexa_emerald'),
+                  title: 'NEXA Emerald',
+                  primaryColor: const Color(0xFF047857),
+                  surfaceColor: const Color(0xFFFFFFFF),
+                  backgroundColor: const Color(0xFFF5F7F8),
+                  isSelected: activePreset == ThemePreset.nexaEmerald,
+                  onTap: () => ref
+                      .read(themeControllerProvider.notifier)
+                      .setPreset(ThemePreset.nexaEmerald),
+                ),
                 // 1. Midnight Black
                 ThemePresetCard(
                   key: _Keys.themeCardMidnight,
@@ -289,6 +310,18 @@ class ThemePickerScreen extends ConsumerWidget {
                   onTap: () => ref
                       .read(themeControllerProvider.notifier)
                       .setPreset(ThemePreset.sakura),
+                ),
+                // 3b. Girly Pink
+                ThemePresetCard(
+                  key: _Keys.themeCardGirlyPink,
+                  title: 'Girly Pink',
+                  primaryColor: const Color(0xFFDB2777),
+                  surfaceColor: const Color(0xFFFFFFFF),
+                  backgroundColor: const Color(0xFFFFF0F6),
+                  isSelected: activePreset == ThemePreset.girlyPink,
+                  onTap: () => ref
+                      .read(themeControllerProvider.notifier)
+                      .setPreset(ThemePreset.girlyPink),
                 ),
                 // 4. Ocean Blue
                 ThemePresetCard(

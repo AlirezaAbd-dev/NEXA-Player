@@ -230,14 +230,14 @@ class CloudStreamingHubScreen extends ConsumerWidget {
                         height: 48,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: const Color(0xFF00E5FF).withOpacity(0.15),
+                          color: Theme.of(context).colorScheme.primary.withOpacity(0.15),
                           border: Border.all(
-                            color: const Color(0xFF00E5FF).withOpacity(0.35),
+                            color: Theme.of(context).colorScheme.primary.withOpacity(0.35),
                           ),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.radio_rounded,
-                          color: Color(0xFF00E5FF),
+                          color: Theme.of(context).colorScheme.primary,
                           size: 24,
                         ),
                       ),
@@ -252,22 +252,22 @@ class CloudStreamingHubScreen extends ConsumerWidget {
                                   'Audiophile Web Radio',
                                   style: AppTypography.titleSmall.copyWith(
                                     fontWeight: FontWeight.bold,
-                                    color: Colors.white,
+                                    color: Theme.of(context).colorScheme.onSurface,
                                   ),
                                 ),
                                 const SizedBox(width: AppSpacing.xs),
                                 Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFF00E5FF).withOpacity(0.2),
+                                    color: Theme.of(context).colorScheme.primary.withOpacity(0.15),
                                     borderRadius: BorderRadius.circular(4),
                                   ),
                                   child: Text(
                                     'FLAC 24-BIT',
                                     style: AppTypography.labelSmall.copyWith(
-                                      color: const Color(0xFF00E5FF),
+                                      color: Theme.of(context).colorScheme.primary,
                                       fontWeight: FontWeight.bold,
-                                      fontSize: 9,
+                                      fontSize: 10,
                                     ),
                                   ),
                                 ),

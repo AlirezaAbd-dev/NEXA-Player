@@ -47,7 +47,7 @@ abstract final class AppTheme {
 
   /// Builds light [ThemeData] for a preset or custom palette.
   static ThemeData light({
-    ThemePreset preset = ThemePreset.daylight,
+    ThemePreset preset = ThemePreset.nexaEmerald,
     Color? customPrimary,
     Color? customSurface,
     Color? customBackground,
@@ -57,7 +57,7 @@ abstract final class AppTheme {
       return _buildCustomTheme(
         primary: customPrimary,
         surface: customSurface ?? const Color(0xFFFFFFFF),
-        background: customBackground ?? const Color(0xFFF8FAFC),
+        background: customBackground ?? const Color(0xFFF5F7F8),
         brightness: Brightness.light,
         fontFamily: fontFamily,
       );
@@ -69,19 +69,28 @@ abstract final class AppTheme {
       seedTint: customPrimary,
     );
 
-    return FlexThemeData.light(
+    final baseTheme = FlexThemeData.light(
       colors: palette.lightScheme,
       scaffoldBackground: palette.lightScaffold,
       surface: palette.lightSurface,
       appBarElevation: 0.0,
       useMaterial3: true,
       fontFamily: fontFamily,
-      textTheme: AppTypography.createTextTheme(),
+      textTheme: AppTypography.createTextTheme(surfaceTokens.onL0),
       subThemesData: _subThemesData(),
       visualDensity: VisualDensity.standard,
-    ).copyWith(
+    );
+    final onPrimary = surfaceTokens.onL4;
+
+    return baseTheme.copyWith(
       cardColor: palette.lightCard,
       scaffoldBackgroundColor: palette.lightScaffold,
+      dividerColor: const Color(0x1A0F172A),
+      colorScheme: baseTheme.colorScheme.copyWith(
+        onPrimary: onPrimary,
+        onSurface: const Color(0xFF09090B),
+        onSurfaceVariant: const Color(0xFF52525B),
+      ),
       inputDecorationTheme: _buildInputDecorationTheme(
         surfaceTokens: surfaceTokens,
         primary: palette.lightScheme.primary,
@@ -89,15 +98,15 @@ abstract final class AppTheme {
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return Colors.white;
+            return onPrimary;
           }
-          return Colors.white70;
+          return const Color(0xFF52525B);
         }),
         trackColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
             return palette.lightScheme.primary;
           }
-          return const Color(0x30000000);
+          return const Color(0x2E0F172A);
         }),
       ),
       extensions: [surfaceTokens],
@@ -106,7 +115,7 @@ abstract final class AppTheme {
 
   /// Builds dark [ThemeData] for a preset or custom palette.
   static ThemeData dark({
-    ThemePreset preset = ThemePreset.obsidian,
+    ThemePreset preset = ThemePreset.nexaEmerald,
     Color? customPrimary,
     Color? customSurface,
     Color? customBackground,
@@ -115,8 +124,8 @@ abstract final class AppTheme {
     if (preset == ThemePreset.custom && customPrimary != null) {
       return _buildCustomTheme(
         primary: customPrimary,
-        surface: customSurface ?? const Color(0xFF131B2E),
-        background: customBackground ?? const Color(0xFF0B0F19),
+        surface: customSurface ?? const Color(0xFF13161C),
+        background: customBackground ?? const Color(0xFF0B0D11),
         brightness: Brightness.dark,
         fontFamily: fontFamily,
       );
@@ -130,7 +139,7 @@ abstract final class AppTheme {
             seedTint: customPrimary,
           );
 
-    return FlexThemeData.dark(
+    final baseTheme = FlexThemeData.dark(
       colors: palette.darkScheme,
       scaffoldBackground: palette.darkScaffold,
       surface: palette.darkSurface,
@@ -138,12 +147,21 @@ abstract final class AppTheme {
       appBarElevation: 0.0,
       useMaterial3: true,
       fontFamily: fontFamily,
-      textTheme: AppTypography.createTextTheme(),
+      textTheme: AppTypography.createTextTheme(surfaceTokens.onL0),
       subThemesData: _subThemesData(),
       visualDensity: VisualDensity.standard,
-    ).copyWith(
+    );
+    final onPrimary = surfaceTokens.onL4;
+
+    return baseTheme.copyWith(
       cardColor: palette.darkCard,
       scaffoldBackgroundColor: palette.darkScaffold,
+      dividerColor: const Color(0x1AF8FAFC),
+      colorScheme: baseTheme.colorScheme.copyWith(
+        onPrimary: onPrimary,
+        onSurface: const Color(0xFFF8FAFC),
+        onSurfaceVariant: const Color(0xFFA1A1AA),
+      ),
       inputDecorationTheme: _buildInputDecorationTheme(
         surfaceTokens: surfaceTokens,
         primary: palette.darkScheme.primary,
@@ -151,9 +169,9 @@ abstract final class AppTheme {
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return Colors.white;
+            return onPrimary;
           }
-          return Colors.white70;
+          return const Color(0xFFD4D4D8);
         }),
         trackColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {

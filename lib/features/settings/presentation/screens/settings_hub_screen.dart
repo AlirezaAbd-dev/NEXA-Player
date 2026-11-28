@@ -394,7 +394,7 @@ class _SettingsHubScreenState extends ConsumerState<SettingsHubScreen> {
             _buildCategoryCard(
               context,
               icon: Icons.cloud_sync_rounded,
-              iconColor: const Color(0xFF00E5FF),
+              iconColor: Theme.of(context).colorScheme.primary,
               title: l10n.cloudAndNetworkStreaming,
               subtitle: l10n.cloudAndNetworkStreamingSubtitle,
               onTap: () => context.push(AppRoutes.cloud),

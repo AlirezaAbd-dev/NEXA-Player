@@ -142,13 +142,15 @@ class NexaFloatingNavDock extends StatelessWidget {
     final activeForeground =
         ensureContrast(activeAccent, pillBg, minRatio: 4.5);
 
-    // Inactive color: muted onSurface at 65% opacity
-    final inactiveColor =
-        unselectedColor ?? colorScheme.onSurface.withOpacity(0.65);
+    // Outer surface decoration (high-opacity for outdoor visibility)
+    final surfaceColor = backgroundColor ??
+        (isDark
+            ? tokens.l3.withOpacity(0.96)
+            : Colors.white.withOpacity(0.96));
 
-    // Outer surface decoration (zero raw Border.all outlines)
-    final surfaceColor =
-        backgroundColor ?? (isDark ? tokens.l3 : Colors.white.withOpacity(0.92));
+    // Inactive color: guaranteed WCAG AA (>=4.5:1) contrast against dock surface
+    final inactiveColor = unselectedColor ??
+        ensureContrast(colorScheme.onSurfaceVariant, surfaceColor, minRatio: 4.5);
 
     final List<BoxShadow> shadows = isDark
         ? tokens.l3Shadow

@@ -36,8 +36,8 @@ void main() {
 
         final state = container.read(themeControllerProvider);
 
-        expect(state.preset, equals(ThemePreset.midnightBlack));
-        expect(state.themeMode, equals(ThemeMode.system));
+        expect(state.preset, equals(ThemePreset.nexaEmerald));
+        expect(state.themeMode, equals(ThemeMode.light));
         expect(state.customTheme, isNull);
         expect(state.isCustom, isFalse);
       });
@@ -76,24 +76,24 @@ void main() {
         expect(state.themeMode, equals(ThemeMode.dark));
       });
 
-      test('gracefully falls back to Midnight Black when stored preset is corrupted', () {
+      test('gracefully falls back to NEXA Emerald when stored preset is corrupted', () {
         final container = createContainer(
           initialStorage: {StorageKeys.themePreset: 'CORRUPTED_VALUE_!@#'},
         );
         addTearDown(container.dispose);
 
         final state = container.read(themeControllerProvider);
-        expect(state.preset, equals(ThemePreset.midnightBlack));
+        expect(state.preset, equals(ThemePreset.nexaEmerald));
       });
 
-      test('gracefully falls back to System mode when stored mode is corrupted', () {
+      test('gracefully falls back to Light mode when stored mode is corrupted', () {
         final container = createContainer(
           initialStorage: {StorageKeys.themeMode: 'INVALID_MODE'},
         );
         addTearDown(container.dispose);
 
         final state = container.read(themeControllerProvider);
-        expect(state.themeMode, equals(ThemeMode.system));
+        expect(state.themeMode, equals(ThemeMode.light));
       });
 
       test('gracefully handles corrupted custom theme JSON', () {
@@ -106,7 +106,7 @@ void main() {
         addTearDown(container.dispose);
 
         final state = container.read(themeControllerProvider);
-        expect(state.preset, equals(ThemePreset.midnightBlack));
+        expect(state.preset, equals(ThemePreset.nexaEmerald));
         expect(state.customTheme, isNull);
         expect(fakeLogging.hasMessage('Failed to parse custom theme data'), isTrue);
       });
@@ -117,8 +117,8 @@ void main() {
         fakeStorage.simulateFailure = true;
 
         final state = container.read(themeControllerProvider);
-        expect(state.preset, equals(ThemePreset.midnightBlack));
-        expect(state.themeMode, equals(ThemeMode.system));
+        expect(state.preset, equals(ThemePreset.nexaEmerald));
+        expect(state.themeMode, equals(ThemeMode.light));
       });
     });
 
@@ -141,7 +141,7 @@ void main() {
         addTearDown(container.dispose);
 
         final controller = container.read(themeControllerProvider.notifier);
-        await controller.setPreset(ThemePreset.midnightBlack); // already midnightBlack
+        await controller.setPreset(ThemePreset.nexaEmerald); // already nexaEmerald
 
         // Storage should remain untouched
         expect(fakeStorage.containsKey(StorageKeys.themePreset), isFalse);
@@ -288,7 +288,7 @@ void main() {
         final modified = initial.copyWith(preset: ThemePreset.sakura);
 
         expect(modified.preset, equals(ThemePreset.sakura));
-        expect(modified.themeMode, equals(ThemeMode.system));
+        expect(modified.themeMode, equals(ThemeMode.light));
       });
 
       test('isDark correctly evaluates platform brightness for all modes', () {
@@ -313,8 +313,8 @@ void main() {
 
         final asyncValue = container.read(asyncThemeControllerProvider);
         expect(asyncValue, isA<AsyncData<ThemeState>>());
-        expect(asyncValue.value?.preset, equals(ThemePreset.midnightBlack));
-        expect(asyncValue.value?.themeMode, equals(ThemeMode.system));
+        expect(asyncValue.value?.preset, equals(ThemePreset.nexaEmerald));
+        expect(asyncValue.value?.themeMode, equals(ThemeMode.light));
 
         final futureState = await container.read(asyncThemeControllerProvider.future);
         expect(futureState, equals(ThemeState.initial));
@@ -432,7 +432,7 @@ void main() {
         addTearDown(container.dispose);
 
         // Initial read to mount async provider
-        expect(container.read(asyncThemeControllerProvider).value?.preset, equals(ThemePreset.midnightBlack));
+        expect(container.read(asyncThemeControllerProvider).value?.preset, equals(ThemePreset.nexaEmerald));
 
         // Mutate via synchronous controller
         await container.read(themeControllerProvider.notifier).setPreset(ThemePreset.lava);
@@ -448,8 +448,8 @@ void main() {
         addTearDown(container.dispose);
 
         final state = await container.read(asyncThemeControllerProvider.future);
-        expect(state.preset, equals(ThemePreset.midnightBlack));
-        expect(state.themeMode, equals(ThemeMode.system));
+        expect(state.preset, equals(ThemePreset.nexaEmerald));
+        expect(state.themeMode, equals(ThemeMode.light));
       });
     });
   });

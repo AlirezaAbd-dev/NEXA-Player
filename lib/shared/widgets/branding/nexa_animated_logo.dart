@@ -154,6 +154,7 @@ class _NexaAnimatedLogoState extends State<NexaAnimatedLogo>
   Widget build(BuildContext context) {
     final effectiveMode =
         _isReducedMotion ? NexaLogoAnimationMode.static : widget.mode;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final Widget painter = CustomPaint(
       size: Size(widget.size, widget.size),
@@ -164,6 +165,7 @@ class _NexaAnimatedLogoState extends State<NexaAnimatedLogo>
         mode: effectiveMode,
         isPlaying: widget.isPlaying,
         colorOverride: widget.colorOverride,
+        isDark: isDark,
       ),
     );
 
@@ -188,12 +190,14 @@ class _NexaLogoPainter extends CustomPainter {
     required this.mode,
     required this.isPlaying,
     required this.colorOverride,
+    this.isDark = false,
   }) : super(repaint: animation);
 
   final Listenable? animation;
   final NexaLogoAnimationMode mode;
   final bool isPlaying;
   final Color? colorOverride;
+  final bool isDark;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -249,43 +253,66 @@ class _NexaLogoPainter extends CustomPainter {
     final foldShadowShader = ui.Gradient.linear(
       const Offset(100, 372),
       const Offset(262, 200),
-      [
-        const Color(0xFF7C4DFF).withOpacity(monogramOpacity),
-        const Color(0xFF3B6BFF).withOpacity(monogramOpacity),
-        const Color(0xFF1D4ED8).withOpacity(monogramOpacity),
-      ],
+      isDark
+          ? [
+              const Color(0xFF087765).withOpacity(monogramOpacity),
+              const Color(0xFF059669).withOpacity(monogramOpacity),
+              const Color(0xFF047857).withOpacity(monogramOpacity),
+            ]
+          : [
+              const Color(0xFF064E3B).withOpacity(monogramOpacity),
+              const Color(0xFF087765).withOpacity(monogramOpacity),
+              const Color(0xFF047857).withOpacity(monogramOpacity),
+            ],
       const [0.0, 0.55, 1.0],
     );
 
-    final cyanBlueShader = ui.Gradient.linear(
+    final emeraldOuterShader = ui.Gradient.linear(
       Offset(88 + shimmerShift * 0.3, 376),
       Offset(278 + shimmerShift * 0.3, 152),
-      [
-        const Color(0xFF00E5FF).withOpacity(monogramOpacity),
-        const Color(0xFF00C4FF).withOpacity(monogramOpacity),
-        const Color(0xFF2979FF).withOpacity(monogramOpacity),
-      ],
+      isDark
+          ? [
+              const Color(0xFF91FFE6).withOpacity(monogramOpacity),
+              const Color(0xFF34D399).withOpacity(monogramOpacity),
+              const Color(0xFF10B981).withOpacity(monogramOpacity),
+            ]
+          : [
+              const Color(0xFF10B981).withOpacity(monogramOpacity),
+              const Color(0xFF059669).withOpacity(monogramOpacity),
+              const Color(0xFF047857).withOpacity(monogramOpacity),
+            ],
       const [0.0, 0.55, 1.0],
     );
 
-    final violetBlueShader = ui.Gradient.linear(
+    final emeraldBladeShader = ui.Gradient.linear(
       Offset(252 + shimmerShift * 0.2, 340),
       Offset(368 + shimmerShift * 0.2, 134),
-      [
-        const Color(0xFF1E64FF).withOpacity(monogramOpacity),
-        const Color(0xFF4F6BFF).withOpacity(monogramOpacity),
-        const Color(0xFF7C4DFF).withOpacity(monogramOpacity),
-      ],
+      isDark
+          ? [
+              const Color(0xFF10B981).withOpacity(monogramOpacity),
+              const Color(0xFF2DD4BF).withOpacity(monogramOpacity),
+              const Color(0xFF91FFE6).withOpacity(monogramOpacity),
+            ]
+          : [
+              const Color(0xFF047857).withOpacity(monogramOpacity),
+              const Color(0xFF087765).withOpacity(monogramOpacity),
+              const Color(0xFF0D9488).withOpacity(monogramOpacity),
+            ],
       const [0.0, 0.58, 1.0],
     );
 
-    final playCyanShader = ui.Gradient.linear(
+    final playEmeraldShader = ui.Gradient.linear(
       Offset(340 + shimmerShift * 0.25, 210),
       Offset(428 + shimmerShift * 0.25, 264),
-      [
-        const Color(0xFF00E5FF).withOpacity(monogramOpacity),
-        const Color(0xFF00C8FF).withOpacity(monogramOpacity),
-      ],
+      isDark
+          ? [
+              const Color(0xFF91FFE6).withOpacity(monogramOpacity),
+              const Color(0xFF34D399).withOpacity(monogramOpacity),
+            ]
+          : [
+              const Color(0xFF10B981).withOpacity(monogramOpacity),
+              const Color(0xFF059669).withOpacity(monogramOpacity),
+            ],
       const [0.0, 1.0],
     );
 
@@ -293,20 +320,20 @@ class _NexaLogoPainter extends CustomPainter {
     final foldPaint = Paint()..shader = foldShadowShader;
     canvas.drawPath(_NexaLogoPaths.chevronLowerFold, foldPaint);
 
-    // Play chevron top bright cyan arm
-    final playCyanPaint = Paint()..shader = playCyanShader;
-    canvas.drawPath(_NexaLogoPaths.chevronTopArm, playCyanPaint);
+    // Play chevron top bright emerald arm
+    final playEmeraldPaint = Paint()..shader = playEmeraldShader;
+    canvas.drawPath(_NexaLogoPaths.chevronTopArm, playEmeraldPaint);
 
     // Left N inner depth ribbon
     canvas.drawPath(_NexaLogoPaths.leftNInnerRibbon, foldPaint);
 
-    // Left N outer cyan arch
-    final cyanPaint = Paint()..shader = cyanBlueShader;
-    canvas.drawPath(_NexaLogoPaths.leftNOuterArch, cyanPaint);
+    // Left N outer emerald arch
+    final emeraldPaint = Paint()..shader = emeraldOuterShader;
+    canvas.drawPath(_NexaLogoPaths.leftNOuterArch, emeraldPaint);
 
-    // Right N diagonal violet-to-cobalt blade
-    final violetPaint = Paint()..shader = violetBlueShader;
-    canvas.drawPath(_NexaLogoPaths.rightNBlade, violetPaint);
+    // Right N diagonal emerald-to-teal blade
+    final bladePaint = Paint()..shader = emeraldBladeShader;
+    canvas.drawPath(_NexaLogoPaths.rightNBlade, bladePaint);
 
     canvas.restore();
 
@@ -314,11 +341,17 @@ class _NexaLogoPainter extends CustomPainter {
     final waveShader = ui.Gradient.linear(
       Offset(138 + shimmerShift, 320),
       Offset(432 + shimmerShift, 320),
-      const [
-        Color(0xFF00E5FF),
-        Color(0xFF2979FF),
-        Color(0xFF7C4DFF),
-      ],
+      isDark
+          ? const [
+              Color(0xFF91FFE6),
+              Color(0xFF34D399),
+              Color(0xFF10B981),
+            ]
+          : const [
+              Color(0xFF047857),
+              Color(0xFF059669),
+              Color(0xFF0D9488),
+            ],
       const [0.0, 0.52, 1.0],
     );
 

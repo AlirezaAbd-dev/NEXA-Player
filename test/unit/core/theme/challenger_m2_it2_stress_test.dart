@@ -54,7 +54,7 @@ void main() {
 
         await asyncNotifier.resetToDefaults();
         final resetState = container.read(asyncThemeControllerProvider).valueOrNull;
-        expect(resetState!.preset, equals(ThemePreset.midnightBlack));
+        expect(resetState!.preset, equals(ThemePreset.nexaEmerald));
       });
 
       test('Corrupted, malformed, and boundary storage values recover cleanly to safe state', () {
@@ -275,7 +275,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        final switchFinder = find.byType(Switch);
+        final switchFinder = find.byType(Switch).first;
         expect(switchFinder, findsOneWidget);
 
         for (int i = 0; i < 10; i++) {

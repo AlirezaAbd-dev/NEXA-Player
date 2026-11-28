@@ -1,8 +1,10 @@
-/// The 8 authoritative preset themes for NEXA Player plus custom HSL theme.
+/// The 10 authoritative preset themes for NEXA Player plus custom HSL theme.
 enum ThemePreset {
+  nexaEmerald,
   midnightBlack,
   deepSpace,
   sakura,
+  girlyPink,
   oceanBlue,
   forestGreen,
   lava,
@@ -15,9 +17,11 @@ enum ThemePreset {
 
   /// User-facing display name.
   String get displayName => switch (this) {
+        nexaEmerald => 'NEXA Emerald',
         midnightBlack => 'Midnight Black',
         deepSpace => 'Deep Space',
         sakura => 'Sakura',
+        girlyPink => 'Girly Pink',
         oceanBlue => 'Ocean Blue',
         forestGreen => 'Forest Green',
         lava => 'Lava',
@@ -32,10 +36,10 @@ enum ThemePreset {
   /// Serialization key matching StorageKeys and E2E test strings.
   String get storageValue => name;
 
-  /// Parse from storage string with safe fallback to midnightBlack.
+  /// Parse from storage string with safe fallback to nexaEmerald.
   static ThemePreset fromString(String? value) {
     if (value == null || value.trim().isEmpty) {
-      return ThemePreset.midnightBlack;
+      return ThemePreset.nexaEmerald;
     }
     final normalized = value.trim().toLowerCase();
     for (final preset in ThemePreset.values) {
@@ -43,6 +47,6 @@ enum ThemePreset {
         return preset;
       }
     }
-    return ThemePreset.midnightBlack;
+    return ThemePreset.nexaEmerald;
   }
 }

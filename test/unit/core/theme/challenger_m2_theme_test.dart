@@ -482,9 +482,9 @@ void main() {
       addTearDown(container.dispose);
 
       final state = container.read(themeControllerProvider);
-      // ThemeController catches the TypeError, resets customTheme to null and falls back to midnightBlack
+      // ThemeController catches the TypeError, resets customTheme to null and falls back to nexaEmerald
       expect(state.customTheme, isNull);
-      expect(state.preset, equals(ThemePreset.midnightBlack));
+      expect(state.preset, equals(ThemePreset.nexaEmerald));
     });
 
     test('Rapid successive theme modifications in ThemeController maintain consistency', () async {
@@ -518,8 +518,8 @@ void main() {
       // Reset to defaults
       await controller.resetToDefaults();
       final resetState = container.read(themeControllerProvider);
-      expect(resetState.preset, equals(ThemePreset.midnightBlack));
-      expect(resetState.themeMode, equals(ThemeMode.system));
+      expect(resetState.preset, equals(ThemePreset.nexaEmerald));
+      expect(resetState.themeMode, equals(ThemeMode.light));
       expect(resetState.customTheme, isNull);
     });
   });

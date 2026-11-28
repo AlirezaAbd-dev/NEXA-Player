@@ -52,13 +52,13 @@ void main() {
              paletteA.dominant != paletteB.dominant, isTrue);
     });
 
-    test('ExtractedPalette fallback is canonical neon cyan & orchid', () {
+    test('ExtractedPalette fallback is canonical NEXA cyber emerald', () {
       const fallback = ExtractedPalette.fallback;
 
-      expect(fallback.dominant, const Color(0xFF00E5FF));
-      expect(fallback.vibrant, const Color(0xFFD946EF));
-      expect(fallback.primary, const Color(0xFFD946EF));
-      expect(fallback.secondary, const Color(0xFF00E5FF));
+      expect(fallback.dominant, const Color(0xFF059669));
+      expect(fallback.vibrant, const Color(0xFF10B981));
+      expect(fallback.primary, const Color(0xFF10B981));
+      expect(fallback.secondary, const Color(0xFF059669));
       expect(fallback.muted, const Color(0xFF334155));
     });
 
