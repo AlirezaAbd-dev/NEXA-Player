@@ -44,13 +44,15 @@ class ActiveTrackAutoScroller {
     required double viewportDimension,
     required double maxScrollExtent,
     double bottomOcclusionClearance = 124.0,
+    double? effectiveExtent,
     bool forceScroll = false,
   }) {
     if (itemIndex < 0 || viewportDimension <= 0) return null;
 
-    final itemTop = itemIndex * itemExtent;
-    final itemBottom = itemTop + itemExtent;
-    final itemCenter = itemTop + (itemExtent * 0.5);
+    final extent = effectiveExtent ?? itemExtent;
+    final itemTop = itemIndex * extent;
+    final itemBottom = itemTop + extent;
+    final itemCenter = itemTop + (extent * 0.5);
 
     final visibleTop = currentPixels + 8.0;
     final visibleBottom =
@@ -72,11 +74,13 @@ class ActiveTrackAutoScroller {
     required int activeItemIndex,
     required double currentPixels,
     required double viewportDimension,
+    double? effectiveExtent,
     int thresholdItems = 10,
   }) {
     if (activeItemIndex < 0 || viewportDimension <= 0) return false;
+    final extent = effectiveExtent ?? itemExtent;
     final centerIndex =
-        ((currentPixels + viewportDimension * 0.5) / itemExtent).round();
+        ((currentPixels + viewportDimension * 0.5) / extent).round();
     return (centerIndex - activeItemIndex).abs() > thresholdItems;
   }
 }
@@ -178,19 +182,52 @@ class _ActiveTrackAutoScrollScopeState
     return widget.indexOffset + idx;
   }
 
+  double _resolveEffectiveExtent(ScrollPosition pos) {
+    final totalCount = widget.indexOffset + widget.trackIds.length;
+    if (totalCount >= 10 && pos.maxScrollExtent > 0) {
+      final bottomPad = MediaQuery.maybePaddingOf(context)?.bottom ?? 0.0;
+      final estimated =
+          (pos.maxScrollExtent + pos.viewportDimension - bottomPad) /
+              totalCount;
+      if (estimated >= 48.0 && estimated <= 140.0) {
+        return estimated;
+      }
+    }
+    return widget.itemExtent;
+  }
+
+  bool _isActiveItemVisibleInViewport(ScrollPosition pos) {
+    final itemContext = widget.activeItemKey?.currentContext;
+    if (itemContext == null) return false;
+    final renderObject = itemContext.findRenderObject();
+    if (renderObject == null || !renderObject.attached) return false;
+    final viewport = RenderAbstractViewport.of(renderObject);
+    final topReveal = viewport.getOffsetToReveal(renderObject, 0.0).offset;
+    final bottomReveal = viewport.getOffsetToReveal(renderObject, 1.0).offset;
+    final minVisible = bottomReveal - 24.0;
+    final maxVisible = topReveal + 24.0;
+    return pos.pixels >= minVisible && pos.pixels <= maxVisible;
+  }
+
   void _updateJumpChipVisibility() {
     if (!mounted || !widget.showJumpToPlayingChip) return;
     if (!_scrollController.hasClients) {
       if (_showJumpChip) setState(() => _showJumpChip = false);
       return;
     }
+    final pos = _scrollController.position;
     final activeIdx = _activeEffectiveIndex;
-    final shouldShow = activeIdx >= 0 &&
-        _coordinator.isFarFromActive(
-          activeItemIndex: activeIdx,
-          currentPixels: _scrollController.position.pixels,
-          viewportDimension: _scrollController.position.viewportDimension,
-        );
+    final bool shouldShow;
+    if (activeIdx < 0 || _isActiveItemVisibleInViewport(pos)) {
+      shouldShow = false;
+    } else {
+      shouldShow = _coordinator.isFarFromActive(
+        activeItemIndex: activeIdx,
+        currentPixels: pos.pixels,
+        viewportDimension: pos.viewportDimension,
+        effectiveExtent: _resolveEffectiveExtent(pos),
+      );
+    }
     if (shouldShow != _showJumpChip) {
       setState(() => _showJumpChip = shouldShow);
     }
@@ -223,6 +260,7 @@ class _ActiveTrackAutoScrollScopeState
             currentPixels: pos.pixels,
             viewportDimension: pos.viewportDimension,
             maxScrollExtent: pos.maxScrollExtent,
+            effectiveExtent: _resolveEffectiveExtent(pos),
             forceScroll: force,
           );
       if (target == null) return;

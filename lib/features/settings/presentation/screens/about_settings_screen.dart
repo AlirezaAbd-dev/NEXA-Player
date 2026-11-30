@@ -33,12 +33,11 @@ class AboutSettingsScreen extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.sm),
               Text(
+                '• Fixed Jump-to-Playing scroll calibration from above & below the active track, and accurate chip auto-hide.\n'
                 '• Lockscreen player stays pinned across pause/next/prev and dismisses smoothly via swipe-up.\n'
-                '• Fixed Jump-to-Playing scroll accuracy and Now Playing Full Art (3rd layout) mode.\n'
-                '• Enlarged launcher icon and top status-bar notification logo.\n'
-                '• Modern frosted NEXA action menus replacing native dropdowns.\n'
-                '• Redesigned library top section tabs, compact Songs header, and stronger active track highlight.\n'
-                '• Fixed cover artwork loading queue/caching and Songs tab scroll-to-top reset.',
+                '• Now Playing Full Art (3rd layout) mode & enlarged launcher/status-bar logos.\n'
+                '• Modern frosted NEXA action menus, redesigned library section tabs, and stronger active track highlight.\n'
+                '• Queued cover artwork caching and Songs tab scroll-to-top protection.',
                 style: TextStyle(
                   color: colorScheme.onSurfaceVariant,
                   height: 1.5,

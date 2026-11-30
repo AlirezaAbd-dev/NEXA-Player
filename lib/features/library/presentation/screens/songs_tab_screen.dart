@@ -306,7 +306,7 @@ class _SongsTabScreenState extends ConsumerState<SongsTabScreen>
                     child: ActiveTrackAutoScrollScope(
                       controller: _scrollController,
                       activeItemKey: _activeTrackKey,
-                      itemExtent: 72.0,
+                      itemExtent: 76.0,
                       trackIds:
                           tracks.map((t) => t.id).toList(growable: false),
                       activeTrackId: activePlayingTrack?.id,

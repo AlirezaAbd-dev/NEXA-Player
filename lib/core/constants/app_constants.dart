@@ -9,9 +9,9 @@ abstract final class AppConstants {
 
   // App Metadata
   static const String appName = 'NEXA Player';
-  static const String appVersion = '1.5.1+9';
-  static const String appVersionName = '1.5.1';
-  static const String appBuildNumber = '9';
+  static const String appVersion = '1.5.2+10';
+  static const String appVersionName = '1.5.2';
+  static const String appBuildNumber = '10';
   static const String appEdition = 'NEXA Emerald Edition';
   static const String appPackageName = 'com.nexa.player';
 
