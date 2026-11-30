@@ -60,7 +60,9 @@ class ActiveTrackAutoScroller {
       return null;
     }
 
-    final centered = itemCenter - (viewportDimension * 0.42);
+    final usableHeight =
+        (viewportDimension - bottomOcclusionClearance).clamp(80.0, viewportDimension);
+    final centered = itemCenter - (usableHeight * 0.42);
     return centered.clamp(0.0, maxScrollExtent > 0 ? maxScrollExtent : 0.0);
   }
 
@@ -89,8 +91,9 @@ class ActiveTrackAutoScrollScope extends StatefulWidget {
     required this.activeTrackId,
     required this.builder,
     this.controller,
+    this.activeItemKey,
     this.indexOffset = 0,
-    this.itemExtent = 76.0,
+    this.itemExtent = 68.0,
     this.manualCooldown = const Duration(seconds: 3),
     this.clock,
     this.showJumpToPlayingChip = true,
@@ -102,6 +105,7 @@ class ActiveTrackAutoScrollScope extends StatefulWidget {
   final Widget Function(BuildContext context, ScrollController controller)
       builder;
   final ScrollController? controller;
+  final GlobalKey? activeItemKey;
   final int indexOffset;
   final double itemExtent;
   final Duration manualCooldown;
@@ -148,7 +152,9 @@ class _ActiveTrackAutoScrollScopeState
       _scrollController.addListener(_updateJumpChipVisibility);
     }
 
-    if (widget.activeTrackId != _lastTrackedId) {
+    if (widget.activeTrackId != null &&
+        widget.trackIds.isNotEmpty &&
+        widget.activeTrackId != _lastTrackedId) {
       _lastTrackedId = widget.activeTrackId;
       _maybeScrollToActive(force: false);
     }
@@ -190,6 +196,16 @@ class _ActiveTrackAutoScrollScopeState
     }
   }
 
+  double? _resolveExactRenderedOffset(ScrollPosition pos) {
+    final itemContext = widget.activeItemKey?.currentContext;
+    if (itemContext == null) return null;
+    final renderObject = itemContext.findRenderObject();
+    if (renderObject == null || !renderObject.attached) return null;
+    final viewport = RenderAbstractViewport.of(renderObject);
+    final revealed = viewport.getOffsetToReveal(renderObject, 0.35);
+    return revealed.offset.clamp(0.0, pos.maxScrollExtent > 0 ? pos.maxScrollExtent : 0.0);
+  }
+
   void _maybeScrollToActive({required bool force}) {
     if (widget.activeTrackId == null) return;
     if (!force && _coordinator.isSuppressedByUser) return;
@@ -200,24 +216,52 @@ class _ActiveTrackAutoScrollScopeState
       if (activeIdx < 0) return;
 
       final pos = _scrollController.position;
-      final target = _coordinator.computeTargetOffset(
-        itemIndex: activeIdx,
-        currentPixels: pos.pixels,
-        viewportDimension: pos.viewportDimension,
-        maxScrollExtent: pos.maxScrollExtent,
-        forceScroll: force,
-      );
+      final exactOffset = force ? _resolveExactRenderedOffset(pos) : null;
+      final target = exactOffset ??
+          _coordinator.computeTargetOffset(
+            itemIndex: activeIdx,
+            currentPixels: pos.pixels,
+            viewportDimension: pos.viewportDimension,
+            maxScrollExtent: pos.maxScrollExtent,
+            forceScroll: force,
+          );
       if (target == null) return;
 
       final disableAnimations = MediaQuery.disableAnimationsOf(context);
       if (disableAnimations) {
         _scrollController.jumpTo(target);
+        if (force && exactOffset == null) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (!mounted || !_scrollController.hasClients) return;
+            final refined = _resolveExactRenderedOffset(_scrollController.position);
+            if (refined != null && (refined - _scrollController.position.pixels).abs() > 8.0) {
+              _scrollController.jumpTo(refined);
+            }
+          });
+        }
       } else {
-        _scrollController.animateTo(
+        _scrollController
+            .animateTo(
           target,
-          duration: const Duration(milliseconds: 380),
+          duration: const Duration(milliseconds: 340),
           curve: Curves.easeOutCubic,
-        );
+        )
+            .whenComplete(() {
+          if (!mounted || !_scrollController.hasClients || !force || exactOffset != null) {
+            return;
+          }
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (!mounted || !_scrollController.hasClients) return;
+            final refined = _resolveExactRenderedOffset(_scrollController.position);
+            if (refined != null && (refined - _scrollController.position.pixels).abs() > 8.0) {
+              _scrollController.animateTo(
+                refined,
+                duration: const Duration(milliseconds: 160),
+                curve: Curves.easeOutCubic,
+              );
+            }
+          });
+        });
       }
     });
   }

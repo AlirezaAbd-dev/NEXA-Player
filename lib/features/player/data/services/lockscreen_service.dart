@@ -45,6 +45,19 @@ class LockscreenService {
     }
   }
 
+  static Future<void> setLockscreenVisible(bool visible) async {
+    if (!Platform.isAndroid) return;
+    try {
+      await _channel.invokeMethod<void>('setLockscreenVisible', {
+        'visible': visible,
+      });
+    } on MissingPluginException {
+      // Safe no-op in tests.
+    } catch (e) {
+      debugPrint('LockscreenService.setLockscreenVisible error: $e');
+    }
+  }
+
   static Future<void> dismissLockscreen() async {
     if (!Platform.isAndroid) return;
     try {

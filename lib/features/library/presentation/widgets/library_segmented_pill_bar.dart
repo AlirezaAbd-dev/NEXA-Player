@@ -33,13 +33,12 @@ enum LibrarySubTab {
   }
 }
 
-/// Borderless tonal segmented pill bar positioned at the top of Library views.
+/// Modern unified segmented control track positioned at the top of Library views.
 ///
 /// Features:
-/// - Fast single-tap switching between Songs, Albums, Artists, and Folders.
+/// - Cohesive pill track (`l1` surface well) housing Songs, Albums, Artists, and Folders.
+/// - Elevated solid `primary` active pill with high-contrast `onPrimary` icon & label.
 /// - Preserves tab state through GoRouter branch navigation.
-/// - Touch targets conforming to >= 48dp ergonomic accessibility standards.
-/// - Borderless frosted glass pill indicators with active tonal elevation.
 class LibrarySegmentedPillBar extends StatefulWidget
     implements PreferredSizeWidget {
   const LibrarySegmentedPillBar({
@@ -52,7 +51,7 @@ class LibrarySegmentedPillBar extends StatefulWidget
   final ValueChanged<LibrarySubTab>? onTabSelected;
 
   @override
-  Size get preferredSize => const Size.fromHeight(48.0);
+  Size get preferredSize => const Size.fromHeight(42.0);
 
   @override
   State<LibrarySegmentedPillBar> createState() =>
@@ -105,71 +104,98 @@ class _LibrarySegmentedPillBarState extends State<LibrarySegmentedPillBar> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
     final tokens = NexaSurfaceTokens.of(context);
 
     return SizedBox(
-      height: 48.0,
-      child: Center(
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          physics: const BouncingScrollPhysics(),
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: LibrarySubTab.values.map((tab) {
-              final isSelected = tab == widget.selectedTab;
+      height: 42.0,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: 2.0,
+        ),
+        child: Container(
+          decoration: BoxDecoration(
+            color: isDark ? tokens.l1.withOpacity(0.92) : tokens.l1,
+            borderRadius: BorderRadius.circular(20.0),
+            border: Border.all(
+              color: tokens.onL0.withOpacity(isDark ? 0.08 : 0.06),
+            ),
+          ),
+          padding: const EdgeInsets.all(3.0),
+          child: Center(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              physics: const BouncingScrollPhysics(),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: LibrarySubTab.values.map((tab) {
+                  final isSelected = tab == widget.selectedTab;
 
-              return Padding(
-                key: _tabKeys[tab],
-                padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                child: Material(
-                  key: tab.key,
-                  color: Colors.transparent,
-                  child: InkWell(
-                    onTap: () => _onPillTap(context, tab),
-                    borderRadius: BorderRadius.circular(20.0),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 200),
-                      curve: Curves.easeInOut,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14.0,
-                        vertical: 8.0,
-                      ),
-                      decoration: BoxDecoration(
-                        color: isSelected
-                            ? colorScheme.primary.withOpacity(0.22)
-                            : tokens.l2,
-                        borderRadius: BorderRadius.circular(20.0),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            tab.icon,
-                            size: 16.0,
+                  return Padding(
+                    key: _tabKeys[tab],
+                    padding: const EdgeInsets.symmetric(horizontal: 2.0),
+                    child: Material(
+                      key: tab.key,
+                      color: Colors.transparent,
+                      child: InkWell(
+                        onTap: () => _onPillTap(context, tab),
+                        borderRadius: BorderRadius.circular(16.0),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 200),
+                          curve: Curves.easeOutCubic,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 13.0,
+                            vertical: 6.0,
+                          ),
+                          decoration: BoxDecoration(
                             color: isSelected
                                 ? colorScheme.primary
-                                : colorScheme.onSurface.withOpacity(0.70),
+                                : Colors.transparent,
+                            borderRadius: BorderRadius.circular(16.0),
+                            boxShadow: isSelected
+                                ? [
+                                    BoxShadow(
+                                      color:
+                                          colorScheme.primary.withOpacity(0.28),
+                                      blurRadius: 8.0,
+                                      offset: const Offset(0, 2),
+                                    ),
+                                  ]
+                                : null,
                           ),
-                          const SizedBox(width: 6.0),
-                          Text(
-                            tab.localizedLabel(context),
-                            style: AppTypography.labelMedium.copyWith(
-                              color: isSelected
-                                  ? colorScheme.primary
-                                  : colorScheme.onSurface.withOpacity(0.85),
-                              fontWeight:
-                                  isSelected ? FontWeight.bold : FontWeight.w500,
-                              fontSize: 12.5,
-                            ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                tab.icon,
+                                size: 15.0,
+                                color: isSelected
+                                    ? colorScheme.onPrimary
+                                    : colorScheme.onSurfaceVariant,
+                              ),
+                              const SizedBox(width: 5.0),
+                              Text(
+                                tab.localizedLabel(context),
+                                style: AppTypography.labelMedium.copyWith(
+                                  color: isSelected
+                                      ? colorScheme.onPrimary
+                                      : colorScheme.onSurfaceVariant,
+                                  fontWeight: isSelected
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
+                                  fontSize: 12.5,
+                                ),
+                              ),
+                            ],
                           ),
-                        ],
+                        ),
                       ),
                     ),
-                  ),
-                ),
-              );
-            }).toList(),
+                  );
+                }).toList(),
+              ),
+            ),
           ),
         ),
       ),

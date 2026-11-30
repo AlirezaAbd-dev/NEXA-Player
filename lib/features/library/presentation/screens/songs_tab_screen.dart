@@ -25,6 +25,7 @@ import 'package:nexa_player/shared/widgets/glass/glass_button.dart';
 import 'package:nexa_player/shared/widgets/inputs/nexa_search_bar.dart';
 import 'package:nexa_player/shared/widgets/inputs/nexa_sort_menu_button.dart';
 import 'package:nexa_player/shared/widgets/lists/active_track_auto_scroller.dart';
+import 'package:nexa_player/shared/widgets/menus/nexa_action_menu.dart';
 import 'package:nexa_player/shared/widgets/surfaces/nexa_surface.dart';
 import '../widgets/library_segmented_pill_bar.dart';
 import '../widgets/swipeable_track_tile.dart';
@@ -41,6 +42,7 @@ class _SongsTabScreenState extends ConsumerState<SongsTabScreen>
     with SessionScrollPersistenceMixin {
   final _searchController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
+  final GlobalKey _activeTrackKey = GlobalKey();
   late TrackSortBy _sortBy;
   late bool _ascending;
   late String _searchQuery;
@@ -95,6 +97,7 @@ class _SongsTabScreenState extends ConsumerState<SongsTabScreen>
       backgroundColor: Colors.transparent,
       extendBodyBehindAppBar: true,
       appBar: GlassAppBar(
+        toolbarHeight: 46.0,
         title: NexaHeaderBrandLockup(sectionTitle: context.l10n.tabSongs),
         titleSpacing: 12.0,
         automaticallyImplyLeading: false,
@@ -155,7 +158,12 @@ class _SongsTabScreenState extends ConsumerState<SongsTabScreen>
       body: Padding(
         padding: EdgeInsets.fromLTRB(
           16.0,
-          nexaBodyTopPadding(context, hasSubTabBar: true),
+          nexaBodyTopPadding(
+            context,
+            hasSubTabBar: true,
+            toolbarHeight: 46.0,
+            extraTop: 4.0,
+          ),
           16.0,
           0.0,
         ),
@@ -167,30 +175,34 @@ class _SongsTabScreenState extends ConsumerState<SongsTabScreen>
               controller: _searchController,
               hintText: context.l10n.searchSongsHint,
             ),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: 6.0),
             tracksAsync.when(
+              skipLoadingOnReload: true,
+              skipLoadingOnRefresh: true,
               data: (tracks) => Text(
                 context.l10n.allSongsCount(tracks.length),
                 key: Phase2Keys.songCountHeader,
-                style: AppTypography.titleLarge
+                style: AppTypography.titleMedium
                     .copyWith(fontWeight: FontWeight.bold),
               ),
               loading: () => Text(
                 'Loading songs...',
                 key: Phase2Keys.songCountHeader,
-                style: AppTypography.titleLarge
+                style: AppTypography.titleMedium
                     .copyWith(fontWeight: FontWeight.bold),
               ),
               error: (_, __) => Text(
                 'All Songs (0)',
                 key: Phase2Keys.songCountHeader,
-                style: AppTypography.titleLarge
+                style: AppTypography.titleMedium
                     .copyWith(fontWeight: FontWeight.bold),
               ),
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: 6.0),
             Expanded(
               child: tracksAsync.when(
+                skipLoadingOnReload: true,
+                skipLoadingOnRefresh: true,
                 data: (tracks) {
                   if (tracks.isEmpty) {
                     if (_searchQuery.isNotEmpty) {
@@ -293,6 +305,8 @@ class _SongsTabScreenState extends ConsumerState<SongsTabScreen>
                     onNotification: (n) => handleScrollNotification(n, 'songs'),
                     child: ActiveTrackAutoScrollScope(
                       controller: _scrollController,
+                      activeItemKey: _activeTrackKey,
+                      itemExtent: 72.0,
                       trackIds:
                           tracks.map((t) => t.id).toList(growable: false),
                       activeTrackId: activePlayingTrack?.id,
@@ -307,6 +321,7 @@ class _SongsTabScreenState extends ConsumerState<SongsTabScreen>
                         final isActive = activePlayingTrack?.id == track.id;
 
                         return Padding(
+                          key: isActive ? _activeTrackKey : null,
                           padding: const EdgeInsets.only(bottom: AppSpacing.xs),
                           child: SwipeableTrackTile(
                             onPlayNext: () {
@@ -364,13 +379,14 @@ class _SongsTabScreenState extends ConsumerState<SongsTabScreen>
                                   ),
                                   const SizedBox(width: AppSpacing.xs),
                                 ],
-                                PopupMenuButton<TrackTileMenuAction>(
+                                NexaActionMenuButton<TrackTileMenuAction>(
                                   icon: const Icon(
                                     Icons.more_vert_rounded,
-                                    size: 20.0,
+                                    size: 22.0,
                                   ),
                                   tooltip: 'Track actions',
-                                  padding: EdgeInsets.zero,
+                                  headerTitle: track.title,
+                                  headerSubtitle: track.artist,
                                   onSelected: (action) {
                                     TrackActionsHelper.handleAction(
                                       context,
@@ -379,86 +395,46 @@ class _SongsTabScreenState extends ConsumerState<SongsTabScreen>
                                       action: action,
                                     );
                                   },
-                                  itemBuilder: (context) => const [
-                                    PopupMenuItem(
+                                  options: const [
+                                    NexaMenuOption(
                                       value: TrackTileMenuAction.playNext,
-                                      child: Row(
-                                        children: [
-                                          Icon(Icons.playlist_play_rounded),
-                                          SizedBox(width: 8),
-                                          Text('Play next'),
-                                        ],
-                                      ),
+                                      label: 'Play next',
+                                      icon: Icons.playlist_play_rounded,
                                     ),
-                                    PopupMenuItem(
+                                    NexaMenuOption(
                                       value: TrackTileMenuAction.addToQueue,
-                                      child: Row(
-                                        children: [
-                                          Icon(Icons.queue_music_rounded),
-                                          SizedBox(width: 8),
-                                          Text('Add to queue'),
-                                        ],
-                                      ),
+                                      label: 'Add to queue',
+                                      icon: Icons.queue_music_rounded,
                                     ),
-                                    PopupMenuItem(
+                                    NexaMenuOption(
                                       value: TrackTileMenuAction.addToPlaylist,
-                                      child: Row(
-                                        children: [
-                                          Icon(Icons.playlist_add_rounded),
-                                          SizedBox(width: 8),
-                                          Text('Add to playlist'),
-                                        ],
-                                      ),
+                                      label: 'Add to playlist',
+                                      icon: Icons.playlist_add_rounded,
                                     ),
-                                    PopupMenuItem(
+                                    NexaMenuOption(
                                       value: TrackTileMenuAction.editTags,
-                                      child: Row(
-                                        children: [
-                                          Icon(Icons.edit_note_rounded),
-                                          SizedBox(width: 8),
-                                          Text('Edit tags & cover'),
-                                        ],
-                                      ),
+                                      label: 'Edit tags & cover',
+                                      icon: Icons.edit_note_rounded,
                                     ),
-                                    PopupMenuItem(
+                                    NexaMenuOption(
                                       value: TrackTileMenuAction.goToAlbum,
-                                      child: Row(
-                                        children: [
-                                          Icon(Icons.album_rounded),
-                                          SizedBox(width: 8),
-                                          Text('Go to album'),
-                                        ],
-                                      ),
+                                      label: 'Go to album',
+                                      icon: Icons.album_rounded,
                                     ),
-                                    PopupMenuItem(
+                                    NexaMenuOption(
                                       value: TrackTileMenuAction.goToArtist,
-                                      child: Row(
-                                        children: [
-                                          Icon(Icons.person_rounded),
-                                          SizedBox(width: 8),
-                                          Text('Go to artist'),
-                                        ],
-                                      ),
+                                      label: 'Go to artist',
+                                      icon: Icons.person_rounded,
                                     ),
-                                    PopupMenuItem(
+                                    NexaMenuOption(
                                       value: TrackTileMenuAction.share,
-                                      child: Row(
-                                        children: [
-                                          Icon(Icons.share_rounded),
-                                          SizedBox(width: 8),
-                                          Text('Share'),
-                                        ],
-                                      ),
+                                      label: 'Share',
+                                      icon: Icons.share_rounded,
                                     ),
-                                    PopupMenuItem(
+                                    NexaMenuOption(
                                       value: TrackTileMenuAction.trimRingtone,
-                                      child: Row(
-                                        children: [
-                                          Icon(Icons.content_cut_rounded),
-                                          SizedBox(width: 8),
-                                          Text('Trim ringtone'),
-                                        ],
-                                      ),
+                                      label: 'Trim ringtone',
+                                      icon: Icons.content_cut_rounded,
                                     ),
                                   ],
                                 ),

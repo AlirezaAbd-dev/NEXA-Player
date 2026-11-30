@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:nexa_player/shared/widgets/menus/nexa_action_menu.dart';
 
 /// Descriptor for a single sort criterion in [NexaSortMenuButton].
 class NexaSortOption<T> {
@@ -33,28 +34,30 @@ class NexaSortMenuButton<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return PopupMenuButton<T>(
+    final colorScheme = Theme.of(context).colorScheme;
+    return NexaActionMenuButton<T>(
       icon: const Icon(Icons.sort_rounded),
       tooltip: tooltip,
+      headerTitle: tooltip ?? 'Sort By',
+      menuWidth: 210.0,
       onSelected: onSelected,
-      itemBuilder: (context) => [
+      options: [
         for (final option in options)
-          PopupMenuItem<T>(
+          NexaMenuOption<T>(
             key: option.key,
             value: option.value,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(option.label),
-                if (selected == option.value)
-                  Icon(
+            label: option.label,
+            icon: Icons.sort_rounded,
+            isSelected: selected == option.value,
+            trailing: selected == option.value
+                ? Icon(
                     ascending
                         ? Icons.arrow_upward_rounded
                         : Icons.arrow_downward_rounded,
                     size: 16,
-                  ),
-              ],
-            ),
+                    color: colorScheme.primary,
+                  )
+                : null,
           ),
       ],
     );

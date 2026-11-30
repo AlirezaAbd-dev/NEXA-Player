@@ -9,6 +9,7 @@ import '../../../core/design_system/nexa_surface_tokens.dart';
 import '../../../core/extensions/duration_x.dart';
 import '../../../core/utils/contrast_validator.dart';
 import '../../models/track.dart';
+import '../menus/nexa_action_menu.dart';
 import '../typography/bidi_text.dart';
 import 'nexa_artwork_image.dart';
 
@@ -147,13 +148,19 @@ class _TrackTileState extends State<TrackTile> {
     final tokens = NexaSurfaceTokens.of(context);
     final borderRadius = BorderRadius.circular(16.0);
 
-    // Borderless styling: soft L2 tinted pill for active playing track, transparent on L0 canvas when inactive
+    // Borderless styling: distinct high-contrast tinted pill for active playing track, transparent on L0 canvas when inactive
     final cardBackgroundColor = widget.isPlaying
-        ? Color.alphaBlend(primary.withOpacity(0.10), tokens.l2)
+        ? Color.alphaBlend(primary.withOpacity(isDark ? 0.24 : 0.18), tokens.l2)
         : Colors.transparent;
+    final effectiveSurface = widget.isPlaying ? cardBackgroundColor : tokens.l0;
     final activeTitleColor = ContrastValidator.ensureContrast(
       primary,
-      widget.isPlaying ? cardBackgroundColor : tokens.l0,
+      effectiveSurface,
+    );
+    final accessibleVariantColor = ContrastValidator.ensureContrast(
+      onSurfaceVariant,
+      effectiveSurface,
+      minRatio: 4.5,
     );
 
     // Left Artwork Thumbnail: 44x44dp, 10dp radius rounded album art thumbnail
@@ -172,8 +179,8 @@ class _TrackTileState extends State<TrackTile> {
         thumbnailContent = NexaArtworkImage(
           artworkUri: widget.artworkUri,
           track: widget.track,
-          width: 44.0,
-          height: 44.0,
+          width: 48.0,
+          height: 48.0,
           cacheWidth: 160,
           borderRadius: BorderRadius.circular(10.0),
           fallbackBuilder: (_) => hasTrackNumber && !widget.isPlaying
@@ -199,8 +206,8 @@ class _TrackTileState extends State<TrackTile> {
       }
 
       artworkWidget = Container(
-        width: 44.0,
-        height: 44.0,
+        width: 48.0,
+        height: 48.0,
         decoration: BoxDecoration(
           color: widget.isPlaying
               ? primary.withOpacity(0.18)
@@ -262,19 +269,22 @@ class _TrackTileState extends State<TrackTile> {
             Text(
               _formattedDuration,
               style: AppTypography.bodySmall.copyWith(
-                color: widget.isPlaying ? primary : onSurfaceVariant,
+                color: widget.isPlaying ? activeTitleColor : accessibleVariantColor,
                 fontWeight: widget.isPlaying ? FontWeight.bold : FontWeight.w500,
               ),
             ),
             const SizedBox(width: AppSpacing.xs),
           ],
-          PopupMenuButton<TrackTileMenuAction>(
+          NexaActionMenuButton<TrackTileMenuAction>(
             icon: Icon(
               Icons.more_vert,
-              size: 20.0,
-              color: onSurfaceVariant,
+              size: 22.0,
+              color: accessibleVariantColor,
             ),
+            constraints: const BoxConstraints(minWidth: 48.0, minHeight: 48.0),
             tooltip: 'Track actions',
+            headerTitle: widget.title,
+            headerSubtitle: widget.artist,
             onOpened: widget.onMorePressed,
             onSelected: (action) {
               switch (action) {
@@ -289,86 +299,46 @@ class _TrackTileState extends State<TrackTile> {
               }
               widget.onMenuActionSelected?.call(action);
             },
-            itemBuilder: (context) => [
-              const PopupMenuItem(
+            options: const [
+              NexaMenuOption(
                 value: TrackTileMenuAction.playNext,
-                child: Row(
-                  children: [
-                    Icon(Icons.playlist_play_rounded),
-                    SizedBox(width: 8),
-                    Text('Play next'),
-                  ],
-                ),
+                label: 'Play next',
+                icon: Icons.playlist_play_rounded,
               ),
-              const PopupMenuItem(
+              NexaMenuOption(
                 value: TrackTileMenuAction.addToQueue,
-                child: Row(
-                  children: [
-                    Icon(Icons.queue_music_rounded),
-                    SizedBox(width: 8),
-                    Text('Add to queue'),
-                  ],
-                ),
+                label: 'Add to queue',
+                icon: Icons.queue_music_rounded,
               ),
-              const PopupMenuItem(
+              NexaMenuOption(
                 value: TrackTileMenuAction.addToPlaylist,
-                child: Row(
-                  children: [
-                    Icon(Icons.playlist_add_rounded),
-                    SizedBox(width: 8),
-                    Text('Add to playlist'),
-                  ],
-                ),
+                label: 'Add to playlist',
+                icon: Icons.playlist_add_rounded,
               ),
-              const PopupMenuItem(
+              NexaMenuOption(
                 value: TrackTileMenuAction.goToAlbum,
-                child: Row(
-                  children: [
-                    Icon(Icons.album_rounded),
-                    SizedBox(width: 8),
-                    Text('Go to album'),
-                  ],
-                ),
+                label: 'Go to album',
+                icon: Icons.album_rounded,
               ),
-              const PopupMenuItem(
+              NexaMenuOption(
                 value: TrackTileMenuAction.goToArtist,
-                child: Row(
-                  children: [
-                    Icon(Icons.person_rounded),
-                    SizedBox(width: 8),
-                    Text('Go to artist'),
-                  ],
-                ),
+                label: 'Go to artist',
+                icon: Icons.person_rounded,
               ),
-              const PopupMenuItem(
+              NexaMenuOption(
                 value: TrackTileMenuAction.share,
-                child: Row(
-                  children: [
-                    Icon(Icons.share_rounded),
-                    SizedBox(width: 8),
-                    Text('Share'),
-                  ],
-                ),
+                label: 'Share',
+                icon: Icons.share_rounded,
               ),
-              const PopupMenuItem(
+              NexaMenuOption(
                 value: TrackTileMenuAction.editTags,
-                child: Row(
-                  children: [
-                    Icon(Icons.edit_note_rounded),
-                    SizedBox(width: 8),
-                    Text('Edit tags & cover'),
-                  ],
-                ),
+                label: 'Edit tags & cover',
+                icon: Icons.edit_note_rounded,
               ),
-              const PopupMenuItem(
+              NexaMenuOption(
                 value: TrackTileMenuAction.trimRingtone,
-                child: Row(
-                  children: [
-                    Icon(Icons.content_cut_rounded),
-                    SizedBox(width: 8),
-                    Text('Trim ringtone'),
-                  ],
-                ),
+                label: 'Trim ringtone',
+                icon: Icons.content_cut_rounded,
               ),
             ],
           ),
@@ -385,15 +355,26 @@ class _TrackTileState extends State<TrackTile> {
         boxShadow: widget.isPlaying
             ? [
                 BoxShadow(
-                  color: primary.withOpacity(0.12),
-                  blurRadius: 12.0,
-                  offset: const Offset(0, 2),
+                  color: primary.withOpacity(0.22),
+                  blurRadius: 14.0,
+                  offset: const Offset(0, 3),
                 ),
               ]
             : null,
       ),
       child: Row(
         children: [
+          if (widget.isPlaying) ...[
+            Container(
+              width: 4.0,
+              height: 36.0,
+              margin: const EdgeInsets.only(right: AppSpacing.xs),
+              decoration: BoxDecoration(
+                color: activeTitleColor,
+                borderRadius: BorderRadius.circular(2.0),
+              ),
+            ),
+          ],
           artworkWidget,
           const SizedBox(width: AppSpacing.sm),
           Expanded(
@@ -407,7 +388,7 @@ class _TrackTileState extends State<TrackTile> {
                   style: AppTypography.titleMedium.copyWith(
                     color: widget.isPlaying ? activeTitleColor : onSurface,
                     fontWeight:
-                        widget.isPlaying ? FontWeight.bold : FontWeight.w600,
+                        widget.isPlaying ? FontWeight.w800 : FontWeight.w600,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -416,7 +397,7 @@ class _TrackTileState extends State<TrackTile> {
                 BidiText(
                   _resolvedSubtitle,
                   style: AppTypography.bodySmall.copyWith(
-                    color: onSurfaceVariant,
+                    color: accessibleVariantColor,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -451,7 +432,8 @@ class _TrackTileState extends State<TrackTile> {
     return RepaintBoundary(
       child: Semantics(
         button: true,
-        label: '${widget.title} by ${widget.artist}, duration $_formattedDuration',
+        selected: widget.isPlaying,
+        label: '${widget.isPlaying ? 'Playing: ' : ''}${widget.title} by ${widget.artist}, duration $_formattedDuration',
         child: GestureDetector(
           onTapDown: (_) => setState(() => _isPressed = true),
           onTapUp: (_) => setState(() => _isPressed = false),

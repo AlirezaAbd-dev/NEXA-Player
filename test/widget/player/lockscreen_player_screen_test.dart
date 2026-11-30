@@ -108,24 +108,38 @@ void main() {
       expect(find.byKey(const ValueKey('lockscreen_clock')), findsOneWidget);
       expect(find.text('Lockscreen Symphony'), findsOneWidget);
 
+      // Tapping transport controls or hint badge must NOT dismiss lockscreen
       await tester.tap(find.byKey(const ValueKey('lockscreen_play_pause_btn')));
       await tester.pump();
       expect(fakeNotifier.pauseCalled, isTrue);
+      expect(find.byKey(const ValueKey('lockscreen_player_root')), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey('lockscreen_next_btn')));
       await tester.pump();
       expect(fakeNotifier.nextCalled, isTrue);
+      expect(find.byKey(const ValueKey('lockscreen_player_root')), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey('lockscreen_prev_btn')));
       await tester.pump();
       expect(fakeNotifier.prevCalled, isTrue);
+      expect(find.byKey(const ValueKey('lockscreen_player_root')), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey('lockscreen_favorite_btn')));
       await tester.pump();
       expect(fakeNotifier.favoriteToggled, isTrue);
+      expect(find.byKey(const ValueKey('lockscreen_player_root')), findsOneWidget);
 
-      // Dismiss via Unlock & Close button
-      await tester.tap(find.byKey(const ValueKey('lockscreen_dismiss_btn')));
+      await tester.tap(find.byKey(const ValueKey('lockscreen_swipe_hint_badge')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('lockscreen_player_root')), findsOneWidget);
+      expect(find.byKey(const ValueKey('lockscreen_swipe_up_indicator')), findsOneWidget);
+
+      // Dismiss ONLY via upward swipe gesture
+      await tester.fling(
+        find.byKey(const ValueKey('lockscreen_player_root')),
+        const Offset(0, -350),
+        1200,
+      );
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('lockscreen_player_root')), findsNothing);
     },

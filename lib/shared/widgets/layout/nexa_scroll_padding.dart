@@ -6,11 +6,12 @@ import '../../../core/design_system/app_spacing.dart';
 double nexaBodyTopPadding(
   BuildContext context, {
   bool hasSubTabBar = false,
-  double extraTop = 12.0,
+  double extraTop = 6.0,
+  double toolbarHeight = kToolbarHeight,
 }) {
   return MediaQuery.paddingOf(context).top +
-      kToolbarHeight +
-      (hasSubTabBar ? 48.0 : 0.0) +
+      toolbarHeight +
+      (hasSubTabBar ? 42.0 : 0.0) +
       extraTop;
 }
 

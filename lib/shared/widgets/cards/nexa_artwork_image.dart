@@ -1,3 +1,4 @@
+import 'dart:collection';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -10,8 +11,8 @@ import 'package:nexa_player/shared/models/track.dart';
 /// optional lazy off-thread extraction fallback via [IArtworkResolutionService]
 /// when [artworkUri] is null, empty, or unreadable.
 ///
-/// Works safely with or without GetIt / ProviderScope in isolated widget tests,
-/// and constrains memory decoding via [cacheWidth] for smooth 60fps scrolling.
+/// Uses a bounded in-memory URI cache and a queued concurrency limiter so
+/// visible tiles never silently drop artwork resolution during fast scrolling.
 class NexaArtworkImage extends StatefulWidget {
   const NexaArtworkImage({
     super.key,
@@ -48,11 +49,17 @@ class _NexaArtworkImageState extends State<NexaArtworkImage> {
   String? _resolvedUri;
   bool _resolutionAttempted = false;
 
+  static const int _maxCacheEntries = 500;
+  static const int _maxConcurrentResolutions = 4;
+  static final Set<String> _missingFilesCache = <String>{};
+  static final Map<String, String> _resolvedUriCache = <String, String>{};
+  static final Queue<VoidCallback> _pendingResolutions = Queue<VoidCallback>();
+  static int _activeResolutions = 0;
+
   @override
   void initState() {
     super.initState();
-    _resolvedUri =
-        widget.artworkUri ?? widget.track?.artworkUri ?? widget.album?.artworkUri;
+    _syncInitialUri();
     _maybeResolveLazily();
   }
 
@@ -67,10 +74,37 @@ class _NexaArtworkImageState extends State<NexaArtworkImage> {
     if (oldUri != nextUri ||
         oldWidget.track?.id != widget.track?.id ||
         oldWidget.album?.id != widget.album?.id) {
-      _resolvedUri = nextUri;
       _resolutionAttempted = false;
+      _syncInitialUri();
       _maybeResolveLazily();
     }
+  }
+
+  String? get _cacheKey {
+    if (widget.track != null) return 'track:${widget.track!.id}';
+    if (widget.album != null) return 'album:${widget.album!.id}';
+    return null;
+  }
+
+  void _syncInitialUri() {
+    final direct =
+        widget.artworkUri ?? widget.track?.artworkUri ?? widget.album?.artworkUri;
+    if (direct != null && direct.isNotEmpty) {
+      final clean = _stripFileScheme(direct);
+      if (!_missingFilesCache.contains(clean)) {
+        _resolvedUri = direct;
+        return;
+      }
+    }
+    final key = _cacheKey;
+    if (key != null && _resolvedUriCache.containsKey(key)) {
+      final cached = _resolvedUriCache[key]!;
+      if (!_missingFilesCache.contains(_stripFileScheme(cached))) {
+        _resolvedUri = cached;
+        return;
+      }
+    }
+    _resolvedUri = direct;
   }
 
   IArtworkResolutionService? get _effectiveService {
@@ -81,16 +115,26 @@ class _NexaArtworkImageState extends State<NexaArtworkImage> {
     return null;
   }
 
-  static const int _maxCacheEntries = 500;
-  static const int _maxConcurrentResolutions = 3;
-  static final Set<String> _missingFilesCache = <String>{};
-  static int _activeResolutions = 0;
-
   static void _rememberMissingFile(String path) {
     if (_missingFilesCache.length >= _maxCacheEntries) {
       _missingFilesCache.clear();
     }
     _missingFilesCache.add(path);
+  }
+
+  static void _rememberResolvedUri(String key, String uri) {
+    if (_resolvedUriCache.length >= _maxCacheEntries) {
+      _resolvedUriCache.remove(_resolvedUriCache.keys.first);
+    }
+    _resolvedUriCache[key] = uri;
+  }
+
+  static void _drainQueue() {
+    while (_activeResolutions < _maxConcurrentResolutions &&
+        _pendingResolutions.isNotEmpty) {
+      final next = _pendingResolutions.removeFirst();
+      next();
+    }
   }
 
   void _maybeResolveLazily() {
@@ -104,28 +148,46 @@ class _NexaArtworkImageState extends State<NexaArtworkImage> {
       if (!_missingFilesCache.contains(clean)) {
         // Verify asynchronously off the UI isolate rather than blocking with existsSync.
         File(clean).exists().then((exists) {
-          if (exists) return;
+          if (exists) {
+            final key = _cacheKey;
+            if (key != null) _rememberResolvedUri(key, current);
+            return;
+          }
           _rememberMissingFile(clean);
           if (mounted) {
-            _resolveFromService();
+            _enqueueResolveFromService();
           }
         });
         return;
       }
     }
 
-    _resolveFromService();
+    _enqueueResolveFromService();
   }
 
-  void _resolveFromService() {
+  void _enqueueResolveFromService() {
     if (_resolutionAttempted) return;
     final service = _effectiveService;
     if (service == null) return;
     if (widget.track == null && widget.album == null) return;
-    if (_activeResolutions >= _maxConcurrentResolutions) return;
 
+    if (_activeResolutions < _maxConcurrentResolutions) {
+      _startResolution(service);
+    } else {
+      _pendingResolutions.add(() {
+        if (!mounted || _resolutionAttempted) return;
+        final svc = _effectiveService;
+        if (svc == null) return;
+        _startResolution(svc);
+      });
+    }
+  }
+
+  void _startResolution(IArtworkResolutionService service) {
+    if (_resolutionAttempted) return;
     _resolutionAttempted = true;
     _activeResolutions++;
+
     Future<String?>? future;
     if (widget.track != null) {
       future = service.resolveTrackArtwork(widget.track!);
@@ -137,20 +199,29 @@ class _NexaArtworkImageState extends State<NexaArtworkImage> {
     }
 
     if (future == null) {
-      _activeResolutions = (_activeResolutions - 1).clamp(0, _maxConcurrentResolutions);
+      _activeResolutions =
+          (_activeResolutions - 1).clamp(0, _maxConcurrentResolutions);
+      _drainQueue();
       return;
     }
 
     future.then((resolved) {
-      if (!mounted) return;
-      if (resolved != null && resolved.isNotEmpty && resolved != _resolvedUri) {
+      if (resolved != null && resolved.isNotEmpty) {
         _missingFilesCache.remove(_stripFileScheme(resolved));
-        setState(() {
-          _resolvedUri = resolved;
-        });
+        final key = _cacheKey;
+        if (key != null) {
+          _rememberResolvedUri(key, resolved);
+        }
+        if (mounted && resolved != _resolvedUri) {
+          setState(() {
+            _resolvedUri = resolved;
+          });
+        }
       }
     }).whenComplete(() {
-      _activeResolutions = (_activeResolutions - 1).clamp(0, _maxConcurrentResolutions);
+      _activeResolutions =
+          (_activeResolutions - 1).clamp(0, _maxConcurrentResolutions);
+      _drainQueue();
     });
   }
 
@@ -170,6 +241,7 @@ class _NexaArtworkImageState extends State<NexaArtworkImage> {
           height: widget.height,
           fit: widget.fit,
           cacheWidth: widget.cacheWidth,
+          gaplessPlayback: true,
           errorBuilder: (_, __, ___) => widget.fallbackBuilder(context),
         );
       } else {
@@ -183,6 +255,7 @@ class _NexaArtworkImageState extends State<NexaArtworkImage> {
             height: widget.height,
             fit: widget.fit,
             cacheWidth: widget.cacheWidth,
+            gaplessPlayback: true,
             errorBuilder: (_, __, ___) {
               _rememberMissingFile(clean);
               return widget.fallbackBuilder(context);

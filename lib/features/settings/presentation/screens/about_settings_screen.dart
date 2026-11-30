@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:nexa_player/core/constants/app_constants.dart';
 import 'package:nexa_player/core/design_system/app_spacing.dart';
 import 'package:nexa_player/core/design_system/app_typography.dart';
 import 'package:nexa_player/core/design_system/glass_tokens.dart';
@@ -13,36 +14,39 @@ class AboutSettingsScreen extends StatelessWidget {
   const AboutSettingsScreen({super.key});
 
   void _showChangelog(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     showDialog<void>(
       context: context,
       builder: (ctx) => AppDialog(
         title: 'Release Changelog',
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Version 1.0.0 — "Obsidian Edition"',
-              style: AppTypography.titleMedium.copyWith(
-                fontWeight: FontWeight.bold,
-                color: Colors.cyanAccent,
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Version ${AppConstants.appVersionName} — "${AppConstants.appEdition}"',
+                style: AppTypography.titleMedium.copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: colorScheme.primary,
+                ),
               ),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            const Text(
-              '• 10-Band Parametric Equalizer with Z-Bass and psychoacoustic harmonics.\n'
-              '• Synchronized LRCLIB lyrics with karaoke line glow.\n'
-              '• Direct Volume Control (DVC) 32-bit floating point audio engine.\n'
-              '• Gapless audio playback and customizable crossfade transitions.\n'
-              '• Neo-Modern Obsidian AMOLED glassmorphism design system.\n'
-              '• Comprehensive settings hub with instant keyword search and JSON backup.',
-              style: TextStyle(
-                color: Colors.white70,
-                height: 1.5,
-                fontSize: 13,
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                '• Lockscreen player stays pinned across pause/next/prev and dismisses smoothly via swipe-up.\n'
+                '• Fixed Jump-to-Playing scroll accuracy and Now Playing Full Art (3rd layout) mode.\n'
+                '• Enlarged launcher icon and top status-bar notification logo.\n'
+                '• Modern frosted NEXA action menus replacing native dropdowns.\n'
+                '• Redesigned library top section tabs, compact Songs header, and stronger active track highlight.\n'
+                '• Fixed cover artwork loading queue/caching and Songs tab scroll-to-top reset.',
+                style: TextStyle(
+                  color: colorScheme.onSurfaceVariant,
+                  height: 1.5,
+                  fontSize: 13,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
         actions: [
           TextButton(
@@ -93,7 +97,7 @@ class AboutSettingsScreen extends StatelessWidget {
                 Text(
                   'The Definitive Audiophile Music Experience',
                   style: AppTypography.bodySmall.copyWith(
-                    color: colorScheme.onSurface.withOpacity(0.7),
+                    color: colorScheme.onSurface.withOpacity(0.75),
                   ),
                 ),
                 const SizedBox(height: AppSpacing.sm),
@@ -103,15 +107,15 @@ class AboutSettingsScreen extends StatelessWidget {
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: colorScheme.primary.withOpacity(0.15),
+                    color: colorScheme.primary.withOpacity(0.14),
                     borderRadius: BorderRadius.circular(GlassTokens.radiusSmall),
                     border: Border.all(
-                      color: colorScheme.primary.withOpacity(0.3),
+                      color: colorScheme.primary.withOpacity(0.32),
                       width: 0.8,
                     ),
                   ),
                   child: Text(
-                    'v1.0.0 (Obsidian AMOLED Build 104)',
+                    'v${AppConstants.appVersionName} (Build ${AppConstants.appBuildNumber} · ${AppConstants.appEdition})',
                     style: AppTypography.labelSmall.copyWith(
                       color: colorScheme.primary,
                       fontWeight: FontWeight.bold,
@@ -131,19 +135,20 @@ class AboutSettingsScreen extends StatelessWidget {
                 title: 'Release Changelog',
                 subtitle: 'View changes and new features in this release',
                 icon: Icons.history_edu_rounded,
-                iconColor: Colors.cyanAccent,
+                iconColor: colorScheme.primary,
                 onTap: () => _showChangelog(context),
               ),
               SettingsActionTile(
                 title: 'Open Source Licenses',
                 subtitle: 'Software libraries powering NEXA Player',
                 icon: Icons.gavel_rounded,
-                iconColor: Colors.amberAccent,
+                iconColor: colorScheme.secondary,
                 onTap: () {
                   showLicensePage(
                     context: context,
-                    applicationName: 'NEXA Player',
-                    applicationVersion: '1.0.0 (Obsidian)',
+                    applicationName: AppConstants.appName,
+                    applicationVersion:
+                        'v${AppConstants.appVersionName} (Build ${AppConstants.appBuildNumber})',
                   );
                 },
               ),
@@ -151,14 +156,14 @@ class AboutSettingsScreen extends StatelessWidget {
                 title: 'Audio Engine Specifications',
                 subtitle: '32-bit Float, Pure Dart DSP, ReplayGain 2.0, LRCLIB API',
                 icon: Icons.memory_rounded,
-                iconColor: Colors.purpleAccent,
+                iconColor: colorScheme.tertiary,
                 onTap: () {},
               ),
               SettingsActionTile(
                 title: 'Project Repository & GitHub',
-                subtitle: 'github.com/nexa-player/nexa-audio',
+                subtitle: 'github.com/AlirezaAbd-dev/NEXA-Player',
                 icon: Icons.code_rounded,
-                iconColor: Colors.lightGreenAccent,
+                iconColor: colorScheme.primary,
                 onTap: () {},
               ),
             ],

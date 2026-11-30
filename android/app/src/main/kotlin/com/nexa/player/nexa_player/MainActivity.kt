@@ -55,6 +55,7 @@ class MainActivity : AudioServiceActivity() {
     private var lockscreenChannel: MethodChannel? = null
     private var lockscreenEnabled: Boolean = false
     private var lockscreenPlaybackActive: Boolean = false
+    private var lockscreenModalVisible: Boolean = false
     private var screenOnReceiver: BroadcastReceiver? = null
     private val ioExecutor: ExecutorService = Executors.newFixedThreadPool(4)
     private val fftExecutor: ExecutorService = Executors.newSingleThreadExecutor()
@@ -264,10 +265,20 @@ class MainActivity : AudioServiceActivity() {
                 "setLockscreenConfig" -> {
                     lockscreenEnabled = call.argument<Boolean>("enabled") ?: false
                     lockscreenPlaybackActive = call.argument<Boolean>("isPlaying") ?: false
-                    updateLockscreenWindowFlags(lockscreenEnabled && lockscreenPlaybackActive)
+                    updateLockscreenWindowFlags(
+                        lockscreenModalVisible || (lockscreenEnabled && lockscreenPlaybackActive)
+                    )
+                    result.success(true)
+                }
+                "setLockscreenVisible" -> {
+                    lockscreenModalVisible = call.argument<Boolean>("visible") ?: false
+                    updateLockscreenWindowFlags(
+                        lockscreenModalVisible || (lockscreenEnabled && lockscreenPlaybackActive)
+                    )
                     result.success(true)
                 }
                 "dismissLockscreen" -> {
+                    lockscreenModalVisible = false
                     updateLockscreenWindowFlags(false)
                     result.success(true)
                 }
@@ -298,6 +309,7 @@ class MainActivity : AudioServiceActivity() {
                 if (!lockscreenEnabled || !lockscreenPlaybackActive) return
                 val km = getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
                 if (km?.isKeyguardLocked == true) {
+                    lockscreenModalVisible = true
                     updateLockscreenWindowFlags(true)
                     mainHandler.post {
                         lockscreenChannel?.invokeMethod("openLockscreen", null)

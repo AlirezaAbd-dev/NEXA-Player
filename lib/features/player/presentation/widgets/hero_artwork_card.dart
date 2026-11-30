@@ -83,7 +83,7 @@ class _HeroArtworkCardState extends State<HeroArtworkCard>
   late final AnimationController _rotationController;
   late final AnimationController _flipController;
   late final AnimationController _swipeOffsetController;
-  late final PageController _pageController;
+  late PageController _pageController;
 
   bool _isFlipped = false;
   double _swipeDragDelta = 0.0;
@@ -110,7 +110,8 @@ class _HeroArtworkCardState extends State<HeroArtworkCard>
     _lastDetentIndex = _lastCommittedIndex;
     _pageController = PageController(
       initialPage: _lastCommittedIndex,
-      viewportFraction: 0.80,
+      viewportFraction:
+          widget.layoutMode == NowPlayingLayoutMode.art ? 0.96 : 0.80,
     );
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -144,6 +145,18 @@ class _HeroArtworkCardState extends State<HeroArtworkCard>
     super.didUpdateWidget(oldWidget);
     final queueChanged = widget.queueVersion != oldWidget.queueVersion;
     final targetIndex = widget.currentIndex ?? _lastCommittedIndex;
+    final wasArt = oldWidget.layoutMode == NowPlayingLayoutMode.art;
+    final isArt = widget.layoutMode == NowPlayingLayoutMode.art;
+
+    if (wasArt != isArt) {
+      final maxIdx = math.max(0, (widget.tracks?.length ?? 1) - 1);
+      final currentPage = _pendingPageIndex.clamp(0, maxIdx);
+      _pageController.dispose();
+      _pageController = PageController(
+        initialPage: currentPage,
+        viewportFraction: isArt ? 0.96 : 0.80,
+      );
+    }
 
     if (queueChanged) {
       _lastCommittedIndex = targetIndex;
@@ -294,6 +307,11 @@ class _HeroArtworkCardState extends State<HeroArtworkCard>
             return false;
           },
           child: PageView.builder(
+            key: ValueKey(
+              widget.layoutMode == NowPlayingLayoutMode.art
+                  ? 'hero_page_view_art'
+                  : 'hero_page_view_carousel',
+            ),
             controller: _pageController,
             clipBehavior: Clip.none,
             physics: const StellioPageScrollPhysics(

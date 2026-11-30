@@ -26,7 +26,7 @@
     </linearGradient>
   </defs>
   <rect width="512" height="512" fill="#0B2220"/>
-  <g>
+  <g transform="translate(256 256) scale(1.06) translate(-256 -256)">
     <!-- 1. Continuous acoustic soundwave ribbon -->
     <path d="M138 330 C162 330 172 274 194 274 C216 274 214 344 256 344 C284 344 294 316 306 316 C318 316 320 366 332 366 C344 366 348 296 368 284 L408 260" stroke="url(#nexaWaveGrad)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
     <path d="M356 316 C362 354 374 358 380 334 C386 310 396 296 406 312 C414 324 422 328 432 328" stroke="url(#nexaWaveGrad)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>

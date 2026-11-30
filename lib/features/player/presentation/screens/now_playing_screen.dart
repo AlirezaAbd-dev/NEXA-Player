@@ -493,14 +493,15 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen>
                         builder: (context, constraints) {
                           final availableHeight = constraints.maxHeight;
                           final availableWidth = constraints.maxWidth;
+                          final isArtMode = _layoutMode == NowPlayingLayoutMode.art;
                           final double maxArt = math.min(
-                            availableWidth - (_layoutMode == NowPlayingLayoutMode.art ? 16.0 : 40.0),
-                            _layoutMode == NowPlayingLayoutMode.art ? 340.0 : 272.0,
+                            availableWidth - (isArtMode ? 0.0 : 40.0),
+                            isArtMode ? 380.0 : 272.0,
                           );
                           final double heightFactor =
-                              _layoutMode == NowPlayingLayoutMode.art ? 0.43 : 0.39;
+                              isArtMode ? 0.46 : 0.39;
                           final double artworkSize =
-                              (availableHeight * heightFactor).clamp(132.0, maxArt.clamp(140.0, 340.0));
+                              (availableHeight * heightFactor).clamp(132.0, maxArt.clamp(140.0, 380.0));
                           final isCompactHeight = availableHeight < 640.0;
                           final playButtonSize = isCompactHeight ? 56.0 : 64.0;
                           final queueSourceLabel = queueState.queueContext?.collectionTitle ?? albumHeader;
