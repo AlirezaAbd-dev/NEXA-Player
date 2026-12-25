@@ -70,9 +70,9 @@ abstract final class AppColorPalettes {
   // 0. NEXA Emerald (Default — Unified with NEXA Frontend Outdoor-Readable Cyber Emerald)
   static const nexaEmerald = NexaPalette(
     preset: ThemePreset.nexaEmerald,
-    name: 'NEXA Emerald',
+    name: 'Navara Emerald',
     description:
-        'Crisp outdoor-readable emerald green and high-contrast slate matching NEXA web.',
+        'Crisp outdoor-readable emerald green and high-contrast slate.',
     isOledBlack: false,
     darkScaffold: Color(0xFF0B0D11), // NEXA workspace L0
     darkSurface: Color(0xFF13161C),  // NEXA workspace L1

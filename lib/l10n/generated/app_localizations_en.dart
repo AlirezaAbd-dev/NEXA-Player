@@ -7,7 +7,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'NEXA Player';
+  String get appTitle => 'Navara';
 
   @override
   String get tabLibrary => 'Library';
@@ -374,10 +374,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get designSystemShowcaseSubtitle => 'Live tactile interactive widget lab';
 
   @override
-  String get aboutNexaTitle => 'About NEXA';
+  String get aboutNexaTitle => 'About Navara';
 
   @override
-  String get aboutNexaSubtitle => 'v1.0.0 Obsidian, changelog, legal licenses, credits';
+  String get aboutNexaSubtitle => 'Version, updates, changelog, legal licenses, credits';
 
   @override
   String get eqActive => 'ACTIVE';

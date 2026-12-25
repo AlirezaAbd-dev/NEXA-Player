@@ -90,12 +90,12 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "com.nexa.player" "\0"
-            VALUE "FileDescription", "nexa_player" "\0"
+            VALUE "FileDescription", "Navara" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "nexa_player" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2026 com.nexa.player. All rights reserved." "\0"
             VALUE "OriginalFilename", "nexa_player.exe" "\0"
-            VALUE "ProductName", "nexa_player" "\0"
+            VALUE "ProductName", "Navara" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

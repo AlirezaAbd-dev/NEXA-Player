@@ -148,7 +148,7 @@ void main() {
           await tester.pump(const Duration(milliseconds: 50));
 
           expect(find.byType(NexaAnimatedLogo), findsOneWidget);
-          expect(find.text('NEXA'), findsOneWidget);
+          expect(find.text('NAVARA'), findsOneWidget);
           expect(
             find.descendant(
               of: find.byType(NexaHeaderBrandLockup),

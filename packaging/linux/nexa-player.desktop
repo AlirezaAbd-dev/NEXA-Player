@@ -1,5 +1,5 @@
 [Desktop Entry]
-Name=NEXA Player
+Name=Navara
 GenericName=Audio Player
 Comment=High-fidelity Neo-Modern Obsidian AMOLED Music Player with Parametric EQ, FFT Visualizer & Synced Lyrics
 Exec=nexa_player %U

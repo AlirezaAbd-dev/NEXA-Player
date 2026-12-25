@@ -187,7 +187,7 @@ class SettingsServiceImpl implements ISettingsService {
 
     final exportMap = <String, dynamic>{
       'version': 1,
-      'app': 'NEXA Player',
+      'app': 'Navara',
       'exportedAt': DateTime.now().toIso8601String(),
       'audio': audio.toJson(),
       'control': control.toJson(),
@@ -755,9 +755,9 @@ class SettingsServiceImpl implements ISettingsService {
 
     // About
     SettingSearchItem(
-      title: 'About NEXA Player',
-      subtitle: 'Version 1.0.0 "Obsidian", changelog, developer info, licenses',
-      category: 'About NEXA',
+      title: 'About Navara',
+      subtitle: 'Version, updates, changelog, developer info, licenses',
+      category: 'About Navara',
       route: AppRoutes.aboutSettings,
       keywords: [
         'about',

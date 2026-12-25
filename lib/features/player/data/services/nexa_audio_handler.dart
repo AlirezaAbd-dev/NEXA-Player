@@ -18,7 +18,7 @@ import '../../domain/services/playback_queue.dart';
 const AudioServiceConfig nexaAudioServiceConfig = AudioServiceConfig(
   androidResumeOnClick: true,
   androidNotificationChannelId: 'com.nexa.player.channel.audio',
-  androidNotificationChannelName: 'NEXA Playback Controls',
+  androidNotificationChannelName: 'Navara Playback Controls',
   androidNotificationChannelDescription:
       'Album cover, track controls, and interactive seek bar',
   androidNotificationIcon: 'drawable/ic_stat_nexa',
@@ -229,7 +229,7 @@ class NexaAudioHandler extends BaseAudioHandler with SeekHandler {
     final effectiveArtist =
         track.artist.trim().isNotEmpty ? track.artist : 'Unknown Artist';
     final effectiveAlbum =
-        track.album.trim().isNotEmpty ? track.album : 'NEXA Player';
+        track.album.trim().isNotEmpty ? track.album : 'Navara';
     return MediaItem(
       id: track.id,
       title: effectiveTitle,
@@ -497,28 +497,28 @@ class NexaAudioHandler extends BaseAudioHandler with SeekHandler {
         MediaItem(
           id: rootSongsId,
           title: 'All Tracks',
-          album: 'NEXA High-Res Engine',
+          album: 'Navara High-Res Engine',
           artist: 'Browse complete music library',
           playable: false,
         ),
         MediaItem(
           id: rootFavoritesId,
           title: 'Favorites',
-          album: 'NEXA High-Res Engine',
+          album: 'Navara High-Res Engine',
           artist: 'Starred favorite songs',
           playable: false,
         ),
         MediaItem(
           id: rootPlaylistsId,
           title: 'Playlists',
-          album: 'NEXA High-Res Engine',
+          album: 'Navara High-Res Engine',
           artist: 'Custom playlists',
           playable: false,
         ),
         MediaItem(
           id: rootQueueId,
           title: 'Up Next Queue',
-          album: 'NEXA High-Res Engine',
+          album: 'Navara High-Res Engine',
           artist: 'Active playback queue',
           playable: false,
         ),
@@ -555,7 +555,7 @@ class NexaAudioHandler extends BaseAudioHandler with SeekHandler {
                 id: 'playlist/${p.id}',
                 title: p.name,
                 album: 'Playlist (${p.trackCount} tracks)',
-                artist: 'NEXA Playlist',
+                artist: 'Navara Playlist',
                 playable: false,
               ))
           .toList();

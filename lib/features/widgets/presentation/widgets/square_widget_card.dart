@@ -134,7 +134,7 @@ class SquareWidgetCard extends StatelessWidget {
                           ),
                         ),
                         child: Text(
-                          'NEXA',
+                          'NAVARA',
                           style: AppTypography.bodySmall.copyWith(
                             fontSize: 9,
                             fontWeight: FontWeight.bold,

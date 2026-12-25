@@ -319,7 +319,7 @@ class _LockscreenPlayerScreenState
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               MarqueeText(
-                                track?.title ?? 'NEXA Player',
+                                track?.title ?? 'Navara',
                                 style: AppTypography.headlineSmall.copyWith(
                                   color: Colors.white,
                                   fontWeight: FontWeight.bold,

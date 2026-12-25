@@ -1,9 +1,9 @@
 ; Inno Setup Script for NEXA Player (Windows x64 Installer)
 ; Generated for Phase 11 — Export & Distribution
 
-#define MyAppName "NEXA Player"
+#define MyAppName "Navara"
 #define MyAppVersion "1.0.0"
-#define MyAppPublisher "NEXA Audio Technologies"
+#define MyAppPublisher "Navara Audio"
 #define MyAppURL "https://github.com/AlirezaAbd-dev/NEXA-Player"
 #define MyAppExeName "nexa_player.exe"
 #define MyAppId "{{C1A0A3D2-4E5B-4C21-9B5A-6A389F4381C9}"
@@ -34,7 +34,7 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
-Name: "associateaudio"; Description: "Associate NEXA Player with supported audio files (.mp3, .flac, .wav, .m4a, .ogg, .opus)"; GroupDescription: "File Associations:"
+Name: "associateaudio"; Description: "Associate Navara with supported audio files (.mp3, .flac, .wav, .m4a, .ogg, .opus)"; GroupDescription: "File Associations:"
 
 [Files]
 Source: "..\..\build\windows\x64\runner\Release\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs

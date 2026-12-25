@@ -57,7 +57,7 @@ class LocalAudioStreamProxy {
     if (pathSegments.isEmpty || pathSegments.first != 'stream') {
       request.response
         ..statusCode = HttpStatus.notFound
-        ..write('NEXA Audio Proxy: Route not found')
+        ..write('Navara Audio Proxy: Route not found')
         ..close();
       return;
     }

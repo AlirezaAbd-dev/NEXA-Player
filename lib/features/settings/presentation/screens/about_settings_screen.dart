@@ -41,9 +41,10 @@ class AboutSettingsScreen extends StatelessWidget {
                 '• Compact 30dp folder breadcrumb navigation strip with quick root navigation.\n'
                 '• Equalizer band slider sizing and rotary knob accessibility semantics improvements.\n'
                 '• Updated UI showcase screenshots.\n'
+                '• Rebranded to Navara (نوارا) with new bold emerald logo, transparent in-app mark, crisp SVG, adaptive icons & status-bar icon.\n'
                 '• In-app GitHub Release update notifier with Play Protect-safe browser APK download.\n'
                 '• Automatic ABI-matched APK selection (arm64-v8a / armeabi-v7a / x86_64 / universal) with zero extra permissions.\n'
-                '• Manual "Check for Updates" tile and clickable GitHub repository link in About NEXA.\n'
+                '• Manual "Check for Updates" tile and clickable GitHub repository link in About Navara.\n'
                 '• Fixed Jump-to-Playing scroll calibration from above & below the active track, and accurate chip auto-hide.\n'
                 '• Lockscreen player stays pinned across pause/next/prev and dismisses smoothly via swipe-up.',
                 style: TextStyle(
@@ -122,7 +123,7 @@ class AboutSettingsScreen extends StatelessWidget {
       backgroundColor: Colors.transparent,
       extendBodyBehindAppBar: true,
       appBar: const GlassAppBar(
-        titleText: 'About NEXA',
+        titleText: 'About Navara',
       ),
       body: ListView(
         padding: nexaScrollPadding(context, horizontal: 16.0, top: 100.0),
@@ -137,12 +138,12 @@ class AboutSettingsScreen extends StatelessWidget {
             child: Column(
               children: [
                 const NexaAnimatedLogo(
-                  size: 72,
+                  size: 84,
                   mode: NexaLogoAnimationMode.playing,
                 ),
                 const SizedBox(height: AppSpacing.md),
                 Text(
-                  'NEXA PLAYER',
+                  'NAVARA',
                   style: AppTypography.headlineMedium.copyWith(
                     fontWeight: FontWeight.w900,
                     letterSpacing: 2.0,
@@ -203,7 +204,7 @@ class AboutSettingsScreen extends StatelessWidget {
               ),
               SettingsActionTile(
                 title: 'Open Source Licenses',
-                subtitle: 'Software libraries powering NEXA Player',
+                subtitle: 'Software libraries powering Navara',
                 icon: Icons.gavel_rounded,
                 iconColor: colorScheme.secondary,
                 onTap: () {

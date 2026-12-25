@@ -266,7 +266,7 @@ class ThemePickerScreen extends ConsumerWidget {
                 // 0. NEXA Emerald (Default · Outdoor Visible)
                 ThemePresetCard(
                   key: const ValueKey('theme_card_nexa_emerald'),
-                  title: 'NEXA Emerald',
+                  title: 'Navara Emerald',
                   primaryColor: const Color(0xFF047857),
                   surfaceColor: const Color(0xFFFFFFFF),
                   backgroundColor: const Color(0xFFF5F7F8),

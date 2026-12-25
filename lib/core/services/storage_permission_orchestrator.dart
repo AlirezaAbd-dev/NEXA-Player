@@ -96,7 +96,7 @@ abstract final class StoragePermissionOrchestrator {
           ],
         ),
         content: const Text(
-          'NEXA Player requires storage permissions to index and play audio files from your internal storage and MicroSD card.\n\nPlease tap "Open Settings" and allow Storage access.',
+          'Navara requires storage permissions to index and play audio files from your internal storage and MicroSD card.\n\nPlease tap "Open Settings" and allow Storage access.',
           style: TextStyle(color: Colors.white70, fontSize: 14, height: 1.4),
         ),
         actions: [

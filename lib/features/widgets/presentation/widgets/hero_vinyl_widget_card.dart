@@ -88,7 +88,7 @@ class _HeroVinylWidgetCardState extends State<HeroVinylWidgetCard>
 
     final title = widget.track?.title ?? 'No Track Playing';
     final artist = widget.track?.artist ?? 'Select music to play';
-    final album = widget.track?.album ?? 'NEXA High-Res Engine';
+    final album = widget.track?.album ?? 'Navara High-Res Engine';
 
     final totalMs = widget.duration.inMilliseconds > 0
         ? widget.duration.inMilliseconds

@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appTitle": "NEXA Player",
+  "appTitle": "Navara",
   "tabLibrary": "Library",
   "tabSongs": "Songs",
   "tabAlbums": "Albums",
@@ -169,8 +169,8 @@
   "privacyAndStorageSubtitle": "JSON settings export/import, search history purge",
   "designSystemShowcaseTitle": "Design System Showcase",
   "designSystemShowcaseSubtitle": "Live tactile interactive widget lab",
-  "aboutNexaTitle": "About NEXA",
-  "aboutNexaSubtitle": "v1.0.0 Obsidian, changelog, legal licenses, credits",
+  "aboutNexaTitle": "About Navara",
+  "aboutNexaSubtitle": "Version, updates, changelog, legal licenses, credits",
   "eqActive": "ACTIVE",
   "eqBypass": "BYPASS",
   "soundPresetLabel": "SOUND PRESET",

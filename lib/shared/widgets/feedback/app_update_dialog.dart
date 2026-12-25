@@ -45,7 +45,7 @@ class AppUpdateDialog extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final notes = release.releaseNotes.isNotEmpty
         ? release.releaseNotes
-        : 'A new version of NEXA Player is available to download.';
+        : 'A new version of Navara is available to download.';
 
     return AppDialog(
       title: 'Update Available',

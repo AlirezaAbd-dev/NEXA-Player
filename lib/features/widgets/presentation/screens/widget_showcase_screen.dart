@@ -22,7 +22,7 @@ class WidgetShowcaseScreen extends ConsumerWidget {
   static const Track _sampleTrack = Track(
     id: 'sample_widget_track',
     title: 'Cybernetic Echoes',
-    artist: 'NEXA Acoustic Engine',
+    artist: 'Navara Acoustic Engine',
     album: 'Obsidian Soundscapes Vol. 1',
     duration: Duration(minutes: 4, seconds: 5),
     filePath: '/music/cybernetic_echoes.flac',
@@ -488,7 +488,7 @@ class WidgetShowcaseScreen extends ConsumerWidget {
                   const SizedBox(height: 10),
                   _buildStepItem('1', 'Long-press any empty area on your phone homescreen.'),
                   _buildStepItem('2', 'Select "Widgets" from the popup menu.'),
-                  _buildStepItem('3', 'Scroll to "NEXA Player" and choose 4×1, 4×2, 2×2, or 4×3.'),
+                  _buildStepItem('3', 'Scroll to "Navara" and choose 4×1, 4×2, 2×2, or 4×3.'),
                   _buildStepItem('4', 'Drag and drop onto your screen. Enjoy uninterrupted audio!'),
                 ],
               ),

@@ -233,12 +233,12 @@ class ScaffoldWithNavBar extends ConsumerWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             const NexaAnimatedLogo(
-                              size: 28,
+                              size: 32,
                               mode: NexaLogoAnimationMode.static,
                             ),
                             const SizedBox(height: 6),
                             Text(
-                              'NEXA',
+                              'NAVARA',
                               style: theme.textTheme.labelSmall?.copyWith(
                                 fontWeight: FontWeight.w900,
                                 letterSpacing: 1.5,

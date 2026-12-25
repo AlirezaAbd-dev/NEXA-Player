@@ -8,11 +8,11 @@ abstract final class AppConstants {
   AppConstants._();
 
   // App Metadata
-  static const String appName = 'NEXA Player';
-  static const String appVersion = '1.5.4+12';
-  static const String appVersionName = '1.5.4';
-  static const String appBuildNumber = '12';
-  static const String appEdition = 'NEXA Emerald Edition';
+  static const String appName = 'Navara';
+  static const String appVersion = '1.6.0+13';
+  static const String appVersionName = '1.6.0';
+  static const String appBuildNumber = '13';
+  static const String appEdition = 'Navara Emerald Edition';
   static const String appPackageName = 'com.nexa.player';
 
   // Responsive Breakpoints (Phone < 600, Tablet 600-840, Desktop > 840)

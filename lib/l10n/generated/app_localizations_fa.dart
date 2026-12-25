@@ -7,7 +7,7 @@ class AppLocalizationsFa extends AppLocalizations {
   AppLocalizationsFa([String locale = 'fa']) : super(locale);
 
   @override
-  String get appTitle => 'پخش‌کننده نِکسا';
+  String get appTitle => 'نوارا';
 
   @override
   String get tabLibrary => 'کتابخانه';
@@ -374,10 +374,10 @@ class AppLocalizationsFa extends AppLocalizations {
   String get designSystemShowcaseSubtitle => 'آزمایشگاه زنده ویجت‌ها و سطوح لمسی';
 
   @override
-  String get aboutNexaTitle => 'درباره نِکسا';
+  String get aboutNexaTitle => 'درباره نوارا';
 
   @override
-  String get aboutNexaSubtitle => 'نسخه ۱.۰.۰، تغییرات، مجوزها و سازندگان';
+  String get aboutNexaSubtitle => 'نسخه، بروزرسانی، تغییرات، مجوزها و سازندگان';
 
   @override
   String get eqActive => 'فعال';

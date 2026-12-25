@@ -1,6 +1,6 @@
 {
   "@@locale": "fa",
-  "appTitle": "پخش‌کننده نِکسا",
+  "appTitle": "نوارا",
   "tabLibrary": "کتابخانه",
   "tabSongs": "آهنگ‌ها",
   "tabAlbums": "آلبوم‌ها",
@@ -117,8 +117,8 @@
   "privacyAndStorageSubtitle": "خروجی و ورودی JSON تنظیمات، پاک کردن تاریخچه جستجو",
   "designSystemShowcaseTitle": "نمایشگاه سیستم طراحی",
   "designSystemShowcaseSubtitle": "آزمایشگاه زنده ویجت‌ها و سطوح لمسی",
-  "aboutNexaTitle": "درباره نِکسا",
-  "aboutNexaSubtitle": "نسخه ۱.۰.۰، تغییرات، مجوزها و سازندگان",
+  "aboutNexaTitle": "درباره نوارا",
+  "aboutNexaSubtitle": "نسخه، بروزرسانی، تغییرات، مجوزها و سازندگان",
   "eqActive": "فعال",
   "eqBypass": "غیرفعال",
   "soundPresetLabel": "پیش‌تنظیم صدا",

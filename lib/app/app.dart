@@ -161,7 +161,7 @@ class _NexaPlayerAppState extends ConsumerState<NexaPlayerApp> {
     );
 
     return MaterialApp.router(
-      title: 'NEXA Player',
+      title: 'Navara',
       debugShowCheckedModeBanner: false,
       theme: effectiveTheme,
       locale: localePref.locale,

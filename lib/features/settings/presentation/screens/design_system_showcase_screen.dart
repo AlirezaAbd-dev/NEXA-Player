@@ -124,7 +124,7 @@ class DesignSystemShowcaseScreen extends ConsumerWidget {
                     _buildSectionHeader(
                       context,
                       '3. Typography Hierarchy',
-                      'Material 3 typography hierarchy styled for NEXA Player',
+                      'Material 3 typography hierarchy styled for Navara',
                     ),
                     const SizedBox(height: AppSpacing.md),
                     _buildTypographySection(context),
@@ -653,7 +653,7 @@ class DesignSystemShowcaseScreen extends ConsumerWidget {
         TrackTile(
           key: _ShowcaseKeys.trackTile,
           title: 'Midnight Stargazer',
-          artist: 'NEXA Sound',
+          artist: 'Navara Sound',
           album: 'Cosmic Drift',
           duration: const Duration(minutes: 3, seconds: 45),
           onTap: () {},
@@ -671,7 +671,7 @@ class DesignSystemShowcaseScreen extends ConsumerWidget {
                   AlbumCard(
                     key: _ShowcaseKeys.albumCard,
                     title: 'Cosmic Drift',
-                    artist: 'NEXA Sound',
+                    artist: 'Navara Sound',
                     year: 2026,
                     trackCount: 10,
                     onTap: () {},
@@ -679,7 +679,7 @@ class DesignSystemShowcaseScreen extends ConsumerWidget {
                   const SizedBox(height: AppSpacing.md),
                   ArtistCard(
                     key: _ShowcaseKeys.artistCard,
-                    name: 'NEXA Sound',
+                    name: 'Navara Sound',
                     trackCount: 24,
                     albumCount: 2,
                     onTap: () {},
@@ -701,7 +701,7 @@ class DesignSystemShowcaseScreen extends ConsumerWidget {
                   child: AlbumCard(
                     key: _ShowcaseKeys.albumCard,
                     title: 'Cosmic Drift',
-                    artist: 'NEXA Sound',
+                    artist: 'Navara Sound',
                     year: 2026,
                     trackCount: 10,
                     onTap: () {},
@@ -711,7 +711,7 @@ class DesignSystemShowcaseScreen extends ConsumerWidget {
                 Expanded(
                   child: ArtistCard(
                     key: _ShowcaseKeys.artistCard,
-                    name: 'NEXA Sound',
+                    name: 'Navara Sound',
                     trackCount: 24,
                     albumCount: 2,
                     onTap: () {},

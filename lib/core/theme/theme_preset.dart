@@ -17,7 +17,7 @@ enum ThemePreset {
 
   /// User-facing display name.
   String get displayName => switch (this) {
-        nexaEmerald => 'NEXA Emerald',
+        nexaEmerald => 'Navara Emerald',
         midnightBlack => 'Midnight Black',
         deepSpace => 'Deep Space',
         sakura => 'Sakura',

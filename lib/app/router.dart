@@ -374,7 +374,7 @@ GoRouter createAppRouter({
             const Track(
               id: 'demo-track',
               title: 'Ringtone Audio',
-              artist: 'NEXA',
+              artist: 'Navara',
               album: 'Audio',
               duration: Duration(seconds: 180),
               filePath: '/storage/emulated/0/Music/demo.mp3',

@@ -33,7 +33,7 @@ class NexaHeaderBrandLockup extends ConsumerWidget {
       children: [
         Semantics(
           button: true,
-          label: hasActiveTrack ? 'Open Now Playing' : 'About NEXA Player',
+          label: hasActiveTrack ? 'Open Now Playing' : 'About Navara',
           child: InkWell(
             key: const ValueKey('nexa_header_brand_lockup'),
             borderRadius: BorderRadius.circular(14.0),
@@ -59,7 +59,7 @@ class NexaHeaderBrandLockup extends ConsumerWidget {
                     ),
                     const SizedBox(width: 6.0),
                     Text(
-                      'NEXA',
+                      'NAVARA',
                       style: AppTypography.labelSmall.copyWith(
                         color: colorScheme.primary,
                         fontWeight: FontWeight.w900,

@@ -41,7 +41,7 @@ class NexaAnimatedLogo extends StatefulWidget {
     this.mode = NexaLogoAnimationMode.static,
     this.isPlaying = true,
     this.colorOverride,
-    this.semanticLabel = 'NEXA Player logo',
+    this.semanticLabel = 'Navara logo',
   }) : assert(size > 0, 'size must be positive');
 
   /// Target square dimension of the logo in logical pixels.
@@ -156,7 +156,7 @@ class _NexaAnimatedLogoState extends State<NexaAnimatedLogo>
         _isReducedMotion ? NexaLogoAnimationMode.static : widget.mode;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    final Widget painter = CustomPaint(
+    final Widget fallbackPainter = CustomPaint(
       size: Size(widget.size, widget.size),
       painter: _NexaLogoPainter(
         animation: effectiveMode == NexaLogoAnimationMode.static
@@ -169,6 +169,49 @@ class _NexaAnimatedLogoState extends State<NexaAnimatedLogo>
       ),
     );
 
+    Widget logoImage = Image.asset(
+      'assets/branding/navara_logo_transparent.png',
+      width: widget.size,
+      height: widget.size,
+      fit: BoxFit.contain,
+      filterQuality: FilterQuality.high,
+      errorBuilder: (_, __, ___) => fallbackPainter,
+    );
+
+    if (widget.colorOverride != null) {
+      logoImage = ColorFiltered(
+        colorFilter: ColorFilter.mode(
+          widget.colorOverride!,
+          BlendMode.srcIn,
+        ),
+        child: logoImage,
+      );
+    }
+
+    final Widget renderedLogo =
+        (effectiveMode == NexaLogoAnimationMode.static ||
+                _controller == null ||
+                (!widget.isPlaying &&
+                    effectiveMode == NexaLogoAnimationMode.playing))
+            ? logoImage
+            : AnimatedBuilder(
+                animation: _curvedAnimation ?? _controller!,
+                child: logoImage,
+                builder: (context, child) {
+                  final v = (_curvedAnimation ?? _controller!).value;
+                  if (effectiveMode == NexaLogoAnimationMode.splash) {
+                    final scale = 0.86 + (0.14 * v);
+                    final opacity = v.clamp(0.0, 1.0);
+                    return Opacity(
+                      opacity: opacity,
+                      child: Transform.scale(scale: scale, child: child),
+                    );
+                  }
+                  final pulse = 1.0 + (math.sin(v * math.pi * 2) * 0.03);
+                  return Transform.scale(scale: pulse, child: child);
+                },
+              );
+
     return Semantics(
       label: widget.semanticLabel,
       image: true,
@@ -176,7 +219,7 @@ class _NexaAnimatedLogoState extends State<NexaAnimatedLogo>
         child: SizedBox(
           width: widget.size,
           height: widget.size,
-          child: painter,
+          child: renderedLogo,
         ),
       ),
     );
