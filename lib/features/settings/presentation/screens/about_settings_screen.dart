@@ -38,14 +38,14 @@ class AboutSettingsScreen extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.sm),
               Text(
+                '• Compact 30dp folder breadcrumb navigation strip with quick root navigation.\n'
+                '• Equalizer band slider sizing and rotary knob accessibility semantics improvements.\n'
+                '• Updated UI showcase screenshots.\n'
                 '• In-app GitHub Release update notifier with Play Protect-safe browser APK download.\n'
                 '• Automatic ABI-matched APK selection (arm64-v8a / armeabi-v7a / x86_64 / universal) with zero extra permissions.\n'
                 '• Manual "Check for Updates" tile and clickable GitHub repository link in About NEXA.\n'
                 '• Fixed Jump-to-Playing scroll calibration from above & below the active track, and accurate chip auto-hide.\n'
-                '• Lockscreen player stays pinned across pause/next/prev and dismisses smoothly via swipe-up.\n'
-                '• Now Playing Full Art (3rd layout) mode & enlarged launcher/status-bar logos.\n'
-                '• Modern frosted NEXA action menus, redesigned library section tabs, and stronger active track highlight.\n'
-                '• Queued cover artwork caching and Songs tab scroll-to-top protection.',
+                '• Lockscreen player stays pinned across pause/next/prev and dismisses smoothly via swipe-up.',
                 style: TextStyle(
                   color: colorScheme.onSurfaceVariant,
                   height: 1.5,

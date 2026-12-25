@@ -51,7 +51,9 @@ class EqualizerScreen extends ConsumerWidget {
             ),
             Text(
               '10-Band Parametric • Studio DSP',
-              style: (surfaceTokens.telemetryTextStyle ?? AppTypography.labelSmall).copyWith(
+              style:
+                  (surfaceTokens.telemetryTextStyle ?? AppTypography.labelSmall)
+                      .copyWith(
                 color: theme.colorScheme.onSurface.withOpacity(0.5),
                 letterSpacing: effectiveLetterSpacing(context, 0.5),
                 fontSize: 10.0,
@@ -84,8 +86,12 @@ class EqualizerScreen extends ConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  eqState.isEnabled ? context.l10n.eqActive : context.l10n.eqBypass,
-                  style: (surfaceTokens.telemetryTextStyle ?? AppTypography.labelSmall).copyWith(
+                  eqState.isEnabled
+                      ? context.l10n.eqActive
+                      : context.l10n.eqBypass,
+                  style: (surfaceTokens.telemetryTextStyle ??
+                          AppTypography.labelSmall)
+                      .copyWith(
                     fontSize: 10,
                     fontWeight: FontWeight.bold,
                     letterSpacing: 0.8,
@@ -138,7 +144,8 @@ class EqualizerScreen extends ConsumerWidget {
                 isEnabled: eqState.isEnabled,
                 fftMagnitudes: ref.watch(liveMagnitudesProvider).valueOrNull,
                 accentColor: accentColor,
-                onBandGainChanged: (index, gain) => eqNotifier.setBandGain(index, gain),
+                onBandGainChanged: (index, gain) =>
+                    eqNotifier.setBandGain(index, gain),
               ),
               const SizedBox(height: 16),
 
@@ -157,7 +164,8 @@ class EqualizerScreen extends ConsumerWidget {
               _buildFadersBank(
                 context,
                 eqState: eqState,
-                onGainChanged: (index, gain) => eqNotifier.setBandGain(index, gain),
+                onGainChanged: (index, gain) =>
+                    eqNotifier.setBandGain(index, gain),
                 accentColor: accentColor,
                 surfaceTokens: surfaceTokens,
               ),
@@ -177,7 +185,9 @@ class EqualizerScreen extends ConsumerWidget {
                   const SizedBox(width: 8),
                   Text(
                     context.l10n.psychoacousticDspEffects,
-                    style: (surfaceTokens.telemetryTextStyle ?? AppTypography.labelMedium).copyWith(
+                    style: (surfaceTokens.telemetryTextStyle ??
+                            AppTypography.labelMedium)
+                        .copyWith(
                       fontWeight: FontWeight.bold,
                       letterSpacing: 1.0,
                       color: theme.colorScheme.onSurface.withOpacity(0.7),
@@ -193,7 +203,8 @@ class EqualizerScreen extends ConsumerWidget {
                 level: NexaSurfaceLevel.l1,
                 borderRadius: BorderRadius.circular(16),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: [
@@ -269,7 +280,8 @@ class EqualizerScreen extends ConsumerWidget {
               },
               borderRadius: BorderRadius.circular(14),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 child: Row(
                   children: [
                     Icon(
@@ -284,7 +296,9 @@ class EqualizerScreen extends ConsumerWidget {
                         children: [
                           Text(
                             context.l10n.soundPresetLabel,
-                            style: (surfaceTokens.telemetryTextStyle ?? AppTypography.labelSmall).copyWith(
+                            style: (surfaceTokens.telemetryTextStyle ??
+                                    AppTypography.labelSmall)
+                                .copyWith(
                               fontSize: 9.5,
                               fontWeight: FontWeight.w700,
                               letterSpacing: 0.8,
@@ -364,7 +378,9 @@ class EqualizerScreen extends ConsumerWidget {
             const SizedBox(width: 12),
             Text(
               context.l10n.preampLabel,
-              style: (surfaceTokens.telemetryTextStyle ?? AppTypography.labelSmall).copyWith(
+              style:
+                  (surfaceTokens.telemetryTextStyle ?? AppTypography.labelSmall)
+                      .copyWith(
                 fontSize: 11,
                 fontWeight: FontWeight.w800,
                 letterSpacing: 0.8,
@@ -379,7 +395,8 @@ class EqualizerScreen extends ConsumerWidget {
                   activeTrackColor: isEnabled ? accentColor : Colors.white24,
                   inactiveTrackColor: surfaceTokens.level2,
                   thumbColor: isEnabled ? accentColor : Colors.grey,
-                  thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6.0),
+                  thumbShape:
+                      const RoundSliderThumbShape(enabledThumbRadius: 6.0),
                 ),
                 child: Slider(
                   value: preamp.clamp(-15.0, 15.0),
@@ -396,7 +413,9 @@ class EqualizerScreen extends ConsumerWidget {
                     ? '0.0 dB'
                     : '${preamp > 0 ? '+' : ''}${preamp.toStringAsFixed(1)} dB',
                 textAlign: TextAlign.end,
-                style: (surfaceTokens.telemetryTextStyle ?? AppTypography.labelSmall).copyWith(
+                style: (surfaceTokens.telemetryTextStyle ??
+                        AppTypography.labelSmall)
+                    .copyWith(
                   fontSize: 11,
                   fontWeight: FontWeight.bold,
                   color: isEnabled && preamp.abs() > 0.05
@@ -433,7 +452,9 @@ class EqualizerScreen extends ConsumerWidget {
                 children: [
                   Text(
                     context.l10n.parametricFilterLabel,
-                    style: (surfaceTokens.telemetryTextStyle ?? AppTypography.labelSmall).copyWith(
+                    style: (surfaceTokens.telemetryTextStyle ??
+                            AppTypography.labelSmall)
+                        .copyWith(
                       fontSize: 10,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 0.8,
@@ -442,7 +463,9 @@ class EqualizerScreen extends ConsumerWidget {
                   ),
                   Text(
                     '-15 dB  /  +15 dB',
-                    style: (surfaceTokens.telemetryTextStyle ?? AppTypography.labelSmall).copyWith(
+                    style: (surfaceTokens.telemetryTextStyle ??
+                            AppTypography.labelSmall)
+                        .copyWith(
                       fontSize: 9.5,
                       color: Colors.white.withOpacity(0.3),
                     ),
@@ -462,6 +485,7 @@ class EqualizerScreen extends ConsumerWidget {
                     eqState.bands.length,
                     (index) => SizedBox(
                       width: 52,
+                      height: 190,
                       child: EqBandSlider(
                         band: eqState.bands[index],
                         isEnabled: eqState.isEnabled,

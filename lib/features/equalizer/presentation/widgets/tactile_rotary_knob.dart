@@ -56,6 +56,11 @@ class _TactileRotaryKnobState extends State<TactileRotaryKnob> {
     final surfaceTokens = NexaSurfaceTokens.of(context);
     final onSurface = theme.colorScheme.onSurface;
     final percentage = (widget.value * 100).round();
+    final increasedValue = (widget.value + 0.05).clamp(0.0, 1.0);
+    final decreasedValue = (widget.value - 0.05).clamp(0.0, 1.0);
+    String formatValue(double value) => widget.unit == '%'
+        ? '${(value * 100).round()}%'
+        : '${value.toStringAsFixed(1)} ${widget.unit}';
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -65,19 +70,18 @@ class _TactileRotaryKnobState extends State<TactileRotaryKnob> {
           slider: true,
           enabled: widget.isEnabled,
           label: widget.label,
-          value: widget.unit == '%'
-              ? '$percentage%'
-              : '${widget.value.toStringAsFixed(1)} ${widget.unit}',
+          value:
+              widget.unit == '%' ? '$percentage%' : formatValue(widget.value),
+          increasedValue: widget.isEnabled ? formatValue(increasedValue) : null,
+          decreasedValue: widget.isEnabled ? formatValue(decreasedValue) : null,
           onIncrease: widget.isEnabled
               ? () {
-                  final next = (widget.value + 0.05).clamp(0.0, 1.0);
-                  widget.onChanged(next);
+                  widget.onChanged(increasedValue);
                 }
               : null,
           onDecrease: widget.isEnabled
               ? () {
-                  final prev = (widget.value - 0.05).clamp(0.0, 1.0);
-                  widget.onChanged(prev);
+                  widget.onChanged(decreasedValue);
                 }
               : null,
           child: GestureDetector(
@@ -103,8 +107,11 @@ class _TactileRotaryKnobState extends State<TactileRotaryKnob> {
 
         // Readout Value
         Text(
-          widget.unit == '%' ? '$percentage%' : '${widget.value.toStringAsFixed(1)} ${widget.unit}',
-          style: (surfaceTokens.telemetryTextStyle ?? AppTypography.labelSmall).copyWith(
+          widget.unit == '%'
+              ? '$percentage%'
+              : '${widget.value.toStringAsFixed(1)} ${widget.unit}',
+          style: (surfaceTokens.telemetryTextStyle ?? AppTypography.labelSmall)
+              .copyWith(
             fontWeight: FontWeight.bold,
             color: widget.isEnabled && widget.value > 0.01
                 ? primary
@@ -129,7 +136,9 @@ class _TactileRotaryKnobState extends State<TactileRotaryKnob> {
             ],
             Text(
               widget.label,
-              style: (surfaceTokens.telemetryTextStyle ?? AppTypography.labelSmall).copyWith(
+              style:
+                  (surfaceTokens.telemetryTextStyle ?? AppTypography.labelSmall)
+                      .copyWith(
                 color: onSurface.withOpacity(0.6),
                 fontSize: 10.0,
                 letterSpacing: 0.8,

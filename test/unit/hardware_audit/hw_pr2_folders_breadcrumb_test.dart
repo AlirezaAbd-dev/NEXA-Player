@@ -9,7 +9,8 @@ import 'package:nexa_player/features/library/presentation/screens/folders_tab_sc
 
 void main() {
   group('HW-v1.1.1 PR 2/5 (DEF-06) — StoragePathFormatter Unit Tests', () {
-    test('normalizes internal emulated storage paths into Internal breadcrumbs', () {
+    test('normalizes internal emulated storage paths into Internal breadcrumbs',
+        () {
       expect(
         StoragePathFormatter.formatBreadcrumb('/storage/emulated/0/Music/Rock'),
         equals('Internal › Music › Rock'),
@@ -35,7 +36,8 @@ void main() {
       );
     });
 
-    test('normalizes removable MicroSD volume IDs into SD Card breadcrumbs', () {
+    test('normalizes removable MicroSD volume IDs into SD Card breadcrumbs',
+        () {
       expect(
         StoragePathFormatter.formatBreadcrumb('/storage/9C33-6BBD/FLAC'),
         equals('SD Card › FLAC'),
@@ -51,20 +53,25 @@ void main() {
     });
 
     test('correctly breaks path into individual segments', () {
-      final segments = StoragePathFormatter.toSegments('/storage/emulated/0/Music/Jazz/BeBop');
+      final segments = StoragePathFormatter.toSegments(
+          '/storage/emulated/0/Music/Jazz/BeBop');
       expect(segments, equals(['Internal', 'Music', 'Jazz', 'BeBop']));
 
-      final sdSegments = StoragePathFormatter.toSegments('/storage/9C33-6BBD/FLAC/Miles');
+      final sdSegments =
+          StoragePathFormatter.toSegments('/storage/9C33-6BBD/FLAC/Miles');
       expect(sdSegments, equals(['SD Card', 'FLAC', 'Miles']));
     });
   });
 
   group('HW-v1.1.1 PR 2/5 (DEF-06) — FoldersTabScreen Widget Tests', () {
-    testWidgets('renders empty-state onboarding card when no folders are indexed', (tester) async {
+    testWidgets(
+        'renders empty-state onboarding card when no folders are indexed',
+        (tester) async {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
-            foldersTreeProvider(const []).overrideWith((ref) => Future.value([])),
+            foldersTreeProvider(const [])
+                .overrideWith((ref) => Future.value([])),
           ],
           child: const MaterialApp(
             home: FoldersTabScreen(),
@@ -79,7 +86,9 @@ void main() {
       expect(find.byKey(Phase2Keys.tabSongs), findsOneWidget);
     });
 
-    testWidgets('renders indexed folder tree with normalized breadcrumbs and file items', (tester) async {
+    testWidgets(
+        'renders indexed folder tree with normalized breadcrumbs and file items',
+        (tester) async {
       final mockFolders = [
         const FolderNode(
           path: '/storage/emulated/0/Music/Rock',
@@ -110,7 +119,8 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
-            foldersTreeProvider(const []).overrideWith((ref) => Future.value(mockFolders)),
+            foldersTreeProvider(const [])
+                .overrideWith((ref) => Future.value(mockFolders)),
           ],
           child: const MaterialApp(
             home: FoldersTabScreen(),
@@ -142,7 +152,56 @@ void main() {
       expect(find.text('audiophile.wav'), findsOneWidget);
     });
 
-    testWidgets('responsive layout renders without overflow at 360x780, 412x915, and 1280x800', (tester) async {
+    testWidgets('renders a compact breadcrumb strip and navigates back to root',
+        (tester) async {
+      final mockFolders = [
+        const FolderNode(
+          path: '/storage/emulated/0/Music/Rock',
+          name: 'Rock',
+          files: [
+            FileNode(
+              path: '/storage/emulated/0/Music/Rock/track1.flac',
+              name: 'track1.flac',
+              trackId: 'trk-1',
+            ),
+          ],
+        ),
+      ];
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            foldersTreeProvider(const [])
+                .overrideWith((ref) => Future.value(mockFolders)),
+          ],
+          child: const MaterialApp(
+            home: FoldersTabScreen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Rock'));
+      await tester.pumpAndSettle();
+
+      final barFinder = find.byKey(const ValueKey('folder_breadcrumb_bar'));
+      expect(barFinder, findsOneWidget);
+      expect(tester.getSize(barFinder).height, equals(30.0));
+      expect(find.byType(ActionChip), findsNothing);
+      expect(
+          find.byKey(const ValueKey('folder_breadcrumb_root')), findsOneWidget);
+      expect(find.text('Rock'), findsWidgets);
+
+      await tester.tap(find.byKey(const ValueKey('folder_breadcrumb_root')));
+      await tester.pumpAndSettle();
+
+      expect(barFinder, findsNothing);
+      expect(find.byKey(Phase2Keys.foldersTreeView), findsOneWidget);
+    });
+
+    testWidgets(
+        'responsive layout renders without overflow at 360x780, 412x915, and 1280x800',
+        (tester) async {
       final mockFolders = [
         const FolderNode(
           path: '/storage/emulated/0/Music/Rock',
@@ -171,7 +230,8 @@ void main() {
         await tester.pumpWidget(
           ProviderScope(
             overrides: [
-              foldersTreeProvider(const []).overrideWith((ref) => Future.value(mockFolders)),
+              foldersTreeProvider(const [])
+                  .overrideWith((ref) => Future.value(mockFolders)),
             ],
             child: const MaterialApp(
               home: FoldersTabScreen(),

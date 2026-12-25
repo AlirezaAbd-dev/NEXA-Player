@@ -89,10 +89,12 @@ class _FoldersTabScreenState extends ConsumerState<FoldersTabScreen>
       final cmp = switch (_sortBy) {
         _FolderSortBy.name =>
           a.name.toLowerCase().compareTo(b.name.toLowerCase()),
-        _FolderSortBy.title || _FolderSortBy.songCount =>
+        _FolderSortBy.title ||
+        _FolderSortBy.songCount =>
           a.displayTitle.toLowerCase().compareTo(b.displayTitle.toLowerCase()),
-        _FolderSortBy.artist =>
-          a.displayArtist.toLowerCase().compareTo(b.displayArtist.toLowerCase()),
+        _FolderSortBy.artist => a.displayArtist
+            .toLowerCase()
+            .compareTo(b.displayArtist.toLowerCase()),
         _FolderSortBy.album => (a.track?.album ?? '')
             .toLowerCase()
             .compareTo((b.track?.album ?? '').toLowerCase()),
@@ -101,8 +103,8 @@ class _FoldersTabScreenState extends ConsumerState<FoldersTabScreen>
         _FolderSortBy.dateAdded =>
           (a.track?.dateAdded ?? DateTime.fromMillisecondsSinceEpoch(0))
               .compareTo(
-                b.track?.dateAdded ?? DateTime.fromMillisecondsSinceEpoch(0),
-              ),
+            b.track?.dateAdded ?? DateTime.fromMillisecondsSinceEpoch(0),
+          ),
       };
       return _ascending ? cmp : -cmp;
     });
@@ -421,7 +423,8 @@ class _FoldersTabScreenState extends ConsumerState<FoldersTabScreen>
 
                   final sortedRoots = _sortFolders(folders);
                   const rootScrollKey = 'folders:root';
-                  scheduleScrollRestoreOnce(_rootScrollController, rootScrollKey);
+                  scheduleScrollRestoreOnce(
+                      _rootScrollController, rootScrollKey);
 
                   // Root View: Folders ONLY (no auto-expanding tiles or loose songs)
                   return NotificationListener<ScrollNotification>(
@@ -569,6 +572,58 @@ class _FoldersTabScreenState extends ConsumerState<FoldersTabScreen>
     );
   }
 
+  Widget _buildBreadcrumb(
+    BuildContext context,
+    NexaSurfaceTokens surfaceTokens,
+    ColorScheme colorScheme,
+  ) {
+    final dividerColor = colorScheme.onSurface.withOpacity(0.35);
+    return Container(
+      key: const ValueKey('folder_breadcrumb_bar'),
+      height: 30.0,
+      decoration: BoxDecoration(
+        color: surfaceTokens.l1.withOpacity(0.9),
+        borderRadius: BorderRadius.circular(10.0),
+        border: Border.all(
+          color: colorScheme.onSurface.withOpacity(0.06),
+        ),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        physics: const BouncingScrollPhysics(),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _FolderBreadcrumbSegment(
+              key: const ValueKey('folder_breadcrumb_root'),
+              icon: Icons.home_rounded,
+              label: context.l10n.tabFolders,
+              onTap: _navigateToRoot,
+            ),
+            for (int i = 0; i < _navigationStack.length; i++) ...[
+              Icon(
+                Icons.chevron_right_rounded,
+                size: 13.0,
+                color: dividerColor,
+              ),
+              _FolderBreadcrumbSegment(
+                key: ValueKey('folder_breadcrumb_$i'),
+                label: p.posix.basename(
+                  _navigationStack[i].replaceAll(r'\', '/'),
+                ),
+                isCurrent: i == _navigationStack.length - 1,
+                onTap: i == _navigationStack.length - 1
+                    ? null
+                    : () => _navigateToStackIndex(i),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildFolderContentsView(
     BuildContext context,
     FolderNode folder,
@@ -592,43 +647,8 @@ class _FoldersTabScreenState extends ConsumerState<FoldersTabScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Breadcrumb bar
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
-              ActionChip(
-                key: const ValueKey('folder_breadcrumb_root'),
-                avatar: Icon(Icons.home_rounded, size: 16, color: primary),
-                label: const Text('Folders'),
-                onPressed: _navigateToRoot,
-              ),
-              for (int i = 0; i < _navigationStack.length; i++) ...[
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                  child: Icon(
-                    Icons.chevron_right_rounded,
-                    size: 16,
-                    color: colorScheme.onSurface.withOpacity(0.5),
-                  ),
-                ),
-                ActionChip(
-                  label: Text(
-                    p.posix.basename(_navigationStack[i].replaceAll(r'\', '/')),
-                    style: TextStyle(
-                      fontWeight: i == _navigationStack.length - 1
-                          ? FontWeight.bold
-                          : FontWeight.normal,
-                    ),
-                  ),
-                  onPressed: i == _navigationStack.length - 1
-                      ? null
-                      : () => _navigateToStackIndex(i),
-                ),
-              ],
-            ],
-          ),
-        ),
+        // Compact breadcrumb bar
+        _buildBreadcrumb(context, surfaceTokens, colorScheme),
 
         // Play All & Shuffle pills when folder has direct songs
         if (folder.files.isNotEmpty) ...[
@@ -700,214 +720,227 @@ class _FoldersTabScreenState extends ConsumerState<FoldersTabScreen>
                         nexaScrollPadding(context, horizontal: 0.0, top: 0.0),
                     itemCount: totalItems,
                     itemBuilder: (context, index) {
-                // Direct subfolders first
-                if (index < subCount) {
-                  final sub = sortedSubFolders[index];
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                    child: _buildFolderCard(
-                      context,
-                      folder: sub,
-                      surfaceTokens: surfaceTokens,
-                      colorScheme: colorScheme,
-                    ),
-                  );
-                }
+                      // Direct subfolders first
+                      if (index < subCount) {
+                        final sub = sortedSubFolders[index];
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                          child: _buildFolderCard(
+                            context,
+                            folder: sub,
+                            surfaceTokens: surfaceTokens,
+                            colorScheme: colorScheme,
+                          ),
+                        );
+                      }
 
-                // Direct files in this folder
-                final fileIndex = index - subCount;
-                final file = sortedFiles[fileIndex];
-                final ext = _extractExtension(file.name);
-                final resolvedTrack = file.track ??
-                    Track(
-                      id: file.trackId ?? file.path,
-                      title: file.displayTitle,
-                      artist: folder.name,
-                      album: folder.name,
-                      duration: Duration.zero,
-                      filePath: file.path,
-                      fileSize: file.fileSize,
-                    );
-                final isActive = activeTrack != null &&
-                    ((file.trackId != null && activeTrack.id == file.trackId) ||
-                        activeTrack.filePath == file.path);
-                final activeCardColor = Color.alphaBlend(
-                  primary.withOpacity(0.10),
-                  surfaceTokens.l2,
-                );
-                final activeTitleColor = ContrastValidator.ensureContrast(
-                  primary,
-                  activeCardColor,
-                );
+                      // Direct files in this folder
+                      final fileIndex = index - subCount;
+                      final file = sortedFiles[fileIndex];
+                      final ext = _extractExtension(file.name);
+                      final resolvedTrack = file.track ??
+                          Track(
+                            id: file.trackId ?? file.path,
+                            title: file.displayTitle,
+                            artist: folder.name,
+                            album: folder.name,
+                            duration: Duration.zero,
+                            filePath: file.path,
+                            fileSize: file.fileSize,
+                          );
+                      final isActive = activeTrack != null &&
+                          ((file.trackId != null &&
+                                  activeTrack.id == file.trackId) ||
+                              activeTrack.filePath == file.path);
+                      final activeCardColor = Color.alphaBlend(
+                        primary.withOpacity(0.10),
+                        surfaceTokens.l2,
+                      );
+                      final activeTitleColor = ContrastValidator.ensureContrast(
+                        primary,
+                        activeCardColor,
+                      );
 
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: isActive ? activeCardColor : surfaceTokens.l1,
-                      borderRadius: BorderRadius.circular(14.0),
-                    ),
-                    child: ListTile(
-                      key: Phase2Keys.fileNode(file.path),
-                      leading: ClipRRect(
-                        borderRadius: BorderRadius.circular(10.0),
-                        child: SizedBox(
-                          width: 40.0,
-                          height: 40.0,
-                          child: Stack(
-                            fit: StackFit.expand,
-                            children: [
-                              NexaArtworkImage(
-                                track: resolvedTrack,
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color:
+                                isActive ? activeCardColor : surfaceTokens.l1,
+                            borderRadius: BorderRadius.circular(14.0),
+                          ),
+                          child: ListTile(
+                            key: Phase2Keys.fileNode(file.path),
+                            leading: ClipRRect(
+                              borderRadius: BorderRadius.circular(10.0),
+                              child: SizedBox(
                                 width: 40.0,
                                 height: 40.0,
-                                cacheWidth: 160,
-                                fallbackBuilder: (_) => Container(
-                                  color: isActive
-                                      ? primary.withOpacity(0.18)
-                                      : surfaceTokens.level2,
-                                  child: Icon(
-                                    Icons.music_note_rounded,
-                                    size: 20,
-                                    color: isActive ? primary : null,
-                                  ),
+                                child: Stack(
+                                  fit: StackFit.expand,
+                                  children: [
+                                    NexaArtworkImage(
+                                      track: resolvedTrack,
+                                      width: 40.0,
+                                      height: 40.0,
+                                      cacheWidth: 160,
+                                      fallbackBuilder: (_) => Container(
+                                        color: isActive
+                                            ? primary.withOpacity(0.18)
+                                            : surfaceTokens.level2,
+                                        child: Icon(
+                                          Icons.music_note_rounded,
+                                          size: 20,
+                                          color: isActive ? primary : null,
+                                        ),
+                                      ),
+                                    ),
+                                    if (isActive)
+                                      Container(
+                                        color: Colors.black.withOpacity(0.45),
+                                        alignment: Alignment.center,
+                                        child: Icon(
+                                          Icons.equalizer_rounded,
+                                          color: primary,
+                                          size: 20.0,
+                                        ),
+                                      ),
+                                  ],
                                 ),
                               ),
-                              if (isActive)
-                                Container(
-                                  color: Colors.black.withOpacity(0.45),
-                                  alignment: Alignment.center,
-                                  child: Icon(
-                                    Icons.equalizer_rounded,
-                                    color: primary,
-                                    size: 20.0,
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      title: BidiText(
-                        file.displayTitle,
-                        style: AppTypography.bodyMedium.copyWith(
-                          color: isActive ? activeTitleColor : null,
-                          fontWeight: isActive ? FontWeight.bold : null,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      subtitle: file.displayArtist.isNotEmpty
-                          ? BidiText(
-                              file.displayArtist,
-                              style: AppTypography.bodySmall.copyWith(
-                                fontSize: 11.0,
-                                color: colorScheme.onSurface.withOpacity(0.62),
+                            ),
+                            title: BidiText(
+                              file.displayTitle,
+                              style: AppTypography.bodyMedium.copyWith(
+                                color: isActive ? activeTitleColor : null,
+                                fontWeight: isActive ? FontWeight.bold : null,
                               ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                            )
-                          : null,
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6.0,
-                              vertical: 2.0,
                             ),
-                            decoration: BoxDecoration(
-                              color: surfaceTokens.level2,
-                              borderRadius: BorderRadius.circular(4.0),
-                            ),
-                            child: Text(
-                              ext,
-                              style: surfaceTokens.telemetryTextStyle.copyWith(
-                                color: primary,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 10.0,
-                              ),
-                            ),
-                          ),
-                          if (file.trackId != null)
-                            PopupMenuButton<TrackTileMenuAction>(
-                              icon: const Icon(Icons.more_vert_rounded, size: 18),
-                              padding: EdgeInsets.zero,
-                              tooltip: 'Track actions',
-                              onSelected: (action) async {
-                                Track? track = file.track;
-                                if (track == null) {
-                                  final repo = getIt.isRegistered<ITracksRepository>()
-                                      ? getIt<ITracksRepository>()
-                                      : null;
-                                  track = repo != null
-                                      ? (await repo.getTrackById(file.trackId!))
-                                          .valueOrNull
-                                      : null;
-                                }
-                                track ??= resolvedTrack;
-                                if (!context.mounted) return;
-                                await TrackActionsHelper.handleAction(
-                                  context,
-                                  ref,
-                                  track: track,
-                                  action: action,
-                                );
-                              },
-                              itemBuilder: (_) => [
-                                PopupMenuItem(
-                                  value: TrackTileMenuAction.playNext,
-                                  child: Row(
-                                    children: [
-                                      const Icon(Icons.playlist_play_rounded),
-                                      const SizedBox(width: 8),
-                                      Text(context.l10n.playNextAction),
-                                    ],
+                            subtitle: file.displayArtist.isNotEmpty
+                                ? BidiText(
+                                    file.displayArtist,
+                                    style: AppTypography.bodySmall.copyWith(
+                                      fontSize: 11.0,
+                                      color: colorScheme.onSurface
+                                          .withOpacity(0.62),
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  )
+                                : null,
+                            trailing: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 6.0,
+                                    vertical: 2.0,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: surfaceTokens.level2,
+                                    borderRadius: BorderRadius.circular(4.0),
+                                  ),
+                                  child: Text(
+                                    ext,
+                                    style: surfaceTokens.telemetryTextStyle
+                                        .copyWith(
+                                      color: primary,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 10.0,
+                                    ),
                                   ),
                                 ),
-                                PopupMenuItem(
-                                  value: TrackTileMenuAction.addToQueue,
-                                  child: Row(
-                                    children: [
-                                      const Icon(Icons.queue_music_rounded),
-                                      const SizedBox(width: 8),
-                                      Text(context.l10n.addToQueueAction),
+                                if (file.trackId != null)
+                                  PopupMenuButton<TrackTileMenuAction>(
+                                    icon: const Icon(Icons.more_vert_rounded,
+                                        size: 18),
+                                    padding: EdgeInsets.zero,
+                                    tooltip: 'Track actions',
+                                    onSelected: (action) async {
+                                      Track? track = file.track;
+                                      if (track == null) {
+                                        final repo = getIt.isRegistered<
+                                                ITracksRepository>()
+                                            ? getIt<ITracksRepository>()
+                                            : null;
+                                        track = repo != null
+                                            ? (await repo.getTrackById(
+                                                    file.trackId!))
+                                                .valueOrNull
+                                            : null;
+                                      }
+                                      track ??= resolvedTrack;
+                                      if (!context.mounted) return;
+                                      await TrackActionsHelper.handleAction(
+                                        context,
+                                        ref,
+                                        track: track,
+                                        action: action,
+                                      );
+                                    },
+                                    itemBuilder: (_) => [
+                                      PopupMenuItem(
+                                        value: TrackTileMenuAction.playNext,
+                                        child: Row(
+                                          children: [
+                                            const Icon(
+                                                Icons.playlist_play_rounded),
+                                            const SizedBox(width: 8),
+                                            Text(context.l10n.playNextAction),
+                                          ],
+                                        ),
+                                      ),
+                                      PopupMenuItem(
+                                        value: TrackTileMenuAction.addToQueue,
+                                        child: Row(
+                                          children: [
+                                            const Icon(
+                                                Icons.queue_music_rounded),
+                                            const SizedBox(width: 8),
+                                            Text(context.l10n.addToQueueAction),
+                                          ],
+                                        ),
+                                      ),
+                                      PopupMenuItem(
+                                        value:
+                                            TrackTileMenuAction.addToPlaylist,
+                                        child: Row(
+                                          children: [
+                                            const Icon(
+                                                Icons.playlist_add_rounded),
+                                            const SizedBox(width: 8),
+                                            Text(context
+                                                .l10n.addToPlaylistAction),
+                                          ],
+                                        ),
+                                      ),
+                                      PopupMenuItem(
+                                        value: TrackTileMenuAction.editTags,
+                                        child: Row(
+                                          children: [
+                                            const Icon(Icons.edit_note_rounded),
+                                            const SizedBox(width: 8),
+                                            Text(context
+                                                .l10n.editTagsAndCoverAction),
+                                          ],
+                                        ),
+                                      ),
                                     ],
                                   ),
-                                ),
-                                PopupMenuItem(
-                                  value: TrackTileMenuAction.addToPlaylist,
-                                  child: Row(
-                                    children: [
-                                      const Icon(Icons.playlist_add_rounded),
-                                      const SizedBox(width: 8),
-                                      Text(context.l10n.addToPlaylistAction),
-                                    ],
-                                  ),
-                                ),
-                                PopupMenuItem(
-                                  value: TrackTileMenuAction.editTags,
-                                  child: Row(
-                                    children: [
-                                      const Icon(Icons.edit_note_rounded),
-                                      const SizedBox(width: 8),
-                                      Text(context.l10n.editTagsAndCoverAction),
-                                    ],
-                                  ),
-                                ),
                               ],
                             ),
-                        ],
-                      ),
-                      onTap: () => _playFolderFiles(
-                        folder,
-                        files: sortedFiles,
-                        initialIndex: fileIndex,
-                      ),
-                    ),
+                            onTap: () => _playFolderFiles(
+                              folder,
+                              files: sortedFiles,
+                              initialIndex: fileIndex,
+                            ),
+                          ),
+                        ),
+                      );
+                    },
                   ),
-                );
-                },
-                ),
                 ),
               );
             },
@@ -985,6 +1018,70 @@ class _FoldersTabScreenState extends ConsumerState<FoldersTabScreen>
                     ref.invalidate(genresListProvider);
                     ref.invalidate(foldersTreeProvider);
                   },
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Compact tappable segment for the folder navigation breadcrumb strip.
+class _FolderBreadcrumbSegment extends StatelessWidget {
+  const _FolderBreadcrumbSegment({
+    super.key,
+    required this.label,
+    this.icon,
+    this.isCurrent = false,
+    this.onTap,
+  });
+
+  final String label;
+  final IconData? icon;
+  final bool isCurrent;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final foreground = isCurrent
+        ? colorScheme.primary
+        : colorScheme.onSurface.withOpacity(0.74);
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        child: SizedBox(
+          height: 30.0,
+          child: Padding(
+            padding: EdgeInsets.only(
+              left: icon != null ? 9.0 : 7.0,
+              right: 7.0,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (icon != null) ...[
+                  Icon(icon, size: 14.0, color: foreground),
+                  const SizedBox(width: 4.0),
+                ],
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 160.0),
+                  child: BidiText(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.labelMedium.copyWith(
+                      color: foreground,
+                      fontSize: 11.5,
+                      height: 1.2,
+                      letterSpacing: 0.1,
+                      fontWeight: isCurrent ? FontWeight.w700 : FontWeight.w500,
+                    ),
+                  ),
                 ),
               ],
             ),

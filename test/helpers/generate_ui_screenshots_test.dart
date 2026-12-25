@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nexa_player/app/app.dart';
 import 'package:nexa_player/app/router.dart';
 import 'package:nexa_player/app/routes.dart';
+import 'package:nexa_player/core/constants/phase2_keys.dart';
 import 'package:nexa_player/core/di/injection.dart';
 import 'package:nexa_player/core/theme/app_theme.dart';
 import 'package:nexa_player/core/theme/theme_controller.dart';
@@ -18,9 +19,10 @@ import 'package:nexa_player/features/auto/auto.dart';
 import 'package:nexa_player/features/cloud/cloud.dart';
 import 'package:nexa_player/features/equalizer/domain/services/equalizer_service.dart';
 import 'package:nexa_player/features/equalizer/presentation/screens/autoeq_picker_screen.dart';
+import 'package:nexa_player/features/library/domain/repositories/folders_repository.dart';
+import 'package:nexa_player/features/library/presentation/providers/library_providers.dart';
 import 'package:nexa_player/features/library/presentation/screens/album_detail_screen.dart';
 import 'package:nexa_player/features/library/presentation/screens/artist_detail_screen.dart';
-import 'package:nexa_player/features/library/presentation/screens/folders_tab_screen.dart';
 import 'package:nexa_player/features/library/presentation/screens/sonic_constellation_screen.dart';
 import 'package:nexa_player/features/lyrics/lyrics.dart';
 import 'package:nexa_player/features/playlists/presentation/screens/playlist_detail_screen.dart';
@@ -39,6 +41,17 @@ import 'package:nexa_player/shared/models/track.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const String _kOutDirPath = 'docs/screenshots';
+
+Directory? _tempPluginDir;
+
+void _mockPathProvider() {
+  _tempPluginDir = Directory.systemTemp.createTempSync('nexa_screenshots_');
+  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+      .setMockMethodCallHandler(
+    const MethodChannel('plugins.flutter.io/path_provider'),
+    (call) async => _tempPluginDir!.path,
+  );
+}
 
 Future<void> _loadFonts() async {
   final fontLoaderRoboto = FontLoader('Roboto');
@@ -77,6 +90,7 @@ Future<void> _captureWidget({
   required String filename,
   Size size = const Size(393 * 2.0, 852 * 2.0),
   double pixelRatio = 2.0,
+  Future<void> Function(WidgetTester tester)? beforeCapture,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = pixelRatio;
@@ -91,6 +105,11 @@ Future<void> _captureWidget({
   );
 
   await tester.pump(const Duration(milliseconds: 600));
+
+  if (beforeCapture != null) {
+    await beforeCapture(tester);
+    await tester.pump(const Duration(milliseconds: 400));
+  }
 
   await tester.runAsync(() async {
     final boundary =
@@ -109,7 +128,8 @@ Future<void> _captureWidget({
 void main() {
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
-    await configureDependencies();
+    _mockPathProvider();
+    await configureDependencies(seedDemoData: true);
     final outDir = Directory(_kOutDirPath);
     if (!outDir.existsSync()) {
       outDir.createSync(recursive: true);
@@ -118,6 +138,15 @@ void main() {
 
   tearDown(() async {
     await resetDependencies();
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+      const MethodChannel('plugins.flutter.io/path_provider'),
+      null,
+    );
+    final tempDir = _tempPluginDir;
+    if (tempDir != null && tempDir.existsSync()) {
+      tempDir.deleteSync(recursive: true);
+    }
   });
 
   testWidgets('Generate all high-fidelity NEXA Player UI screenshots',
@@ -234,8 +263,8 @@ void main() {
     // =========================================================================
 
     final darkTheme = AppTheme.buildTheme(
-      preset: ThemePreset.midnightBlack,
-      mode: ThemeMode.dark,
+      preset: ThemePreset.nexaEmerald,
+      mode: ThemeMode.light,
       fontFamily: 'Roboto',
     );
 
@@ -298,17 +327,113 @@ void main() {
       filename: '07_playlist_detail.png',
     );
 
-    // 3.4 Folders Tab Screen (Local Folder Hierarchy)
+    // 3.4 Folders Tab Screen (Nested folder view with compact breadcrumb)
+    const getLucky = Track(
+      id: 'trk-get-lucky',
+      title: 'Get Lucky',
+      artist: 'Daft Punk • Pharrell Williams',
+      album: 'Random Access Memories',
+      duration: Duration(seconds: 248),
+      filePath: '/storage/emulated/0/Music/Electronic/Get Lucky.flac',
+    );
+    const instantCrush = Track(
+      id: 'trk-instant-crush',
+      title: 'Instant Crush',
+      artist: 'Daft Punk • Julian Casablancas',
+      album: 'Random Access Memories',
+      duration: Duration(seconds: 337),
+      filePath: '/storage/emulated/0/Music/Electronic/Instant Crush.flac',
+    );
+    const midnightCity = Track(
+      id: 'trk-midnight-city',
+      title: 'Midnight City',
+      artist: 'M83',
+      album: "Hurry Up, We're Dreaming",
+      duration: Duration(seconds: 243),
+      filePath:
+          '/storage/emulated/0/Music/Electronic/Synthwave/Midnight City.flac',
+    );
+    const folderScreenshotTree = [
+      FolderNode(
+        path: '/storage/emulated/0/Music',
+        name: 'Music',
+        subFolders: [
+          FolderNode(
+            path: '/storage/emulated/0/Music/Electronic',
+            name: 'Electronic',
+            subFolders: [
+              FolderNode(
+                path: '/storage/emulated/0/Music/Electronic/Daft Punk',
+                name: 'Daft Punk',
+                files: [],
+              ),
+              FolderNode(
+                path: '/storage/emulated/0/Music/Electronic/Synthwave',
+                name: 'Synthwave',
+                files: [
+                  FileNode(
+                    path:
+                        '/storage/emulated/0/Music/Electronic/Synthwave/Midnight City.flac',
+                    name: 'Midnight City.flac',
+                    trackId: 'trk-midnight-city',
+                    fileSize: 31000000,
+                    track: midnightCity,
+                  ),
+                ],
+              ),
+            ],
+            files: [
+              FileNode(
+                path: '/storage/emulated/0/Music/Electronic/Get Lucky.flac',
+                name: 'Get Lucky.flac',
+                trackId: 'trk-get-lucky',
+                fileSize: 28000000,
+                track: getLucky,
+              ),
+              FileNode(
+                path: '/storage/emulated/0/Music/Electronic/Instant Crush.flac',
+                name: 'Instant Crush.flac',
+                trackId: 'trk-instant-crush',
+                fileSize: 34000000,
+                track: instantCrush,
+              ),
+            ],
+          ),
+          FolderNode(
+            path: '/storage/emulated/0/Music/Jazz',
+            name: 'Jazz',
+            files: [],
+          ),
+          FolderNode(
+            path: '/storage/emulated/0/Music/Rock',
+            name: 'Rock',
+            files: [],
+          ),
+        ],
+      ),
+    ];
+    appRouter.go(AppRoutes.folders);
     await _captureWidget(
       tester: tester,
       widget: ProviderScope(
-        child: MaterialApp(
-          debugShowCheckedModeBanner: false,
-          theme: darkTheme,
-          home: const FoldersTabScreen(),
-        ),
+        overrides: [
+          foldersTreeProvider(const [])
+              .overrideWith((ref) => Future.value(folderScreenshotTree)),
+        ],
+        child: const NexaPlayerApp(),
       ),
       filename: '08_folders_tab.png',
+      beforeCapture: (tester) async {
+        await tester.tap(
+          find.byKey(Phase2Keys.folderNode('/storage/emulated/0/Music')),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.byKey(
+              Phase2Keys.folderNode('/storage/emulated/0/Music/Electronic')),
+        );
+        await tester.pumpAndSettle();
+      },
     );
 
     // 3.5 Ringtone Trimmer Screen (Phase 6 Audio Slicing)
@@ -339,12 +464,20 @@ void main() {
       source: LyricsSource.lrclib,
       lines: [
         LyricLine(timestamp: Duration(seconds: 15), text: 'Waiting in a car'),
-        LyricLine(timestamp: Duration(seconds: 18), text: 'Waiting for a ride in the dark'),
-        LyricLine(timestamp: Duration(seconds: 22), text: 'The night city grows'),
-        LyricLine(timestamp: Duration(seconds: 26), text: 'Look and see her eyes, they glow'),
+        LyricLine(
+            timestamp: Duration(seconds: 18),
+            text: 'Waiting for a ride in the dark'),
+        LyricLine(
+            timestamp: Duration(seconds: 22), text: 'The night city grows'),
+        LyricLine(
+            timestamp: Duration(seconds: 26),
+            text: 'Look and see her eyes, they glow'),
         LyricLine(timestamp: Duration(seconds: 30), text: 'Waiting in a car'),
-        LyricLine(timestamp: Duration(seconds: 34), text: 'Waiting for a ride in the dark'),
-        LyricLine(timestamp: Duration(seconds: 38), text: 'The night city grows'),
+        LyricLine(
+            timestamp: Duration(seconds: 34),
+            text: 'Waiting for a ride in the dark'),
+        LyricLine(
+            timestamp: Duration(seconds: 38), text: 'The night city grows'),
       ],
     );
     await _captureWidget(
@@ -353,7 +486,8 @@ void main() {
         overrides: [
           currentTrackProvider.overrideWithValue(sampleTrack),
           activeLyricIndexProvider.overrideWithValue(2),
-          trackLyricsProvider(sampleTrack).overrideWith((ref) => Future.value(sampleLyrics)),
+          trackLyricsProvider(sampleTrack)
+              .overrideWith((ref) => Future.value(sampleLyrics)),
         ],
         child: MaterialApp(
           debugShowCheckedModeBanner: false,
@@ -406,8 +540,10 @@ void main() {
       widget: ProviderScope(
         overrides: [
           searchQueryProvider.overrideWith((ref) => 'Starboy'),
-          searchCategoryProvider.overrideWith((ref) => SearchResultCategory.all),
-          searchResultsProvider.overrideWith((ref) => Future.value(searchDemoResult)),
+          searchCategoryProvider
+              .overrideWith((ref) => SearchResultCategory.all),
+          searchResultsProvider
+              .overrideWith((ref) => Future.value(searchDemoResult)),
         ],
         child: MaterialApp(
           debugShowCheckedModeBanner: false,
@@ -655,14 +791,16 @@ void main() {
         child: MaterialApp(
           debugShowCheckedModeBanner: false,
           theme: darkTheme,
-          home: const NetworkServerBrowserScreen(serverId: 'nexa_demo_synology'),
+          home:
+              const NetworkServerBrowserScreen(serverId: 'nexa_demo_synology'),
         ),
       ),
       filename: '38_network_server_browser.png',
     );
 
     // 3.29 DLNA & UPnP Casting Device Picker Modal
-    final modalDiscovery = UpnpSsdpDiscoveryService(enableMockFallbacks: true, broadcastPackets: false);
+    final modalDiscovery = UpnpSsdpDiscoveryService(
+        enableMockFallbacks: true, broadcastPackets: false);
     await modalDiscovery.startDiscovery();
     await _captureWidget(
       tester: tester,
