@@ -1,10 +1,15 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:nexa_player/core/constants/app_constants.dart';
 import 'package:nexa_player/core/design_system/app_spacing.dart';
 import 'package:nexa_player/core/design_system/app_typography.dart';
 import 'package:nexa_player/core/design_system/glass_tokens.dart';
+import 'package:nexa_player/core/di/injection.dart';
+import 'package:nexa_player/core/services/update/app_update_service.dart';
+import 'package:nexa_player/shared/services/storage/storage_service.dart';
 import 'package:nexa_player/shared/widgets/branding/nexa_animated_logo.dart';
 import 'package:nexa_player/shared/widgets/feedback/app_dialog.dart';
+import 'package:nexa_player/shared/widgets/feedback/app_update_dialog.dart';
 import 'package:nexa_player/shared/widgets/glass/glass_app_bar.dart';
 import 'package:nexa_player/shared/widgets/glass/glass_card.dart';
 import '../widgets/settings_tiles.dart';
@@ -33,6 +38,9 @@ class AboutSettingsScreen extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.sm),
               Text(
+                '• In-app GitHub Release update notifier with Play Protect-safe browser APK download.\n'
+                '• Automatic ABI-matched APK selection (arm64-v8a / armeabi-v7a / x86_64 / universal) with zero extra permissions.\n'
+                '• Manual "Check for Updates" tile and clickable GitHub repository link in About NEXA.\n'
                 '• Fixed Jump-to-Playing scroll calibration from above & below the active track, and accurate chip auto-hide.\n'
                 '• Lockscreen player stays pinned across pause/next/prev and dismisses smoothly via swipe-up.\n'
                 '• Now Playing Full Art (3rd layout) mode & enlarged launcher/status-bar logos.\n'
@@ -55,6 +63,54 @@ class AboutSettingsScreen extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  Future<void> _checkForUpdates(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(
+      const SnackBar(
+        content: Text('Checking for updates...'),
+        duration: Duration(seconds: 2),
+      ),
+    );
+
+    final service = AppUpdateService(
+      storage: getIt.isRegistered<IStorageService>()
+          ? getIt<IStorageService>()
+          : null,
+    );
+    final result = await service.checkForUpdate(force: true);
+    if (!context.mounted) return;
+    messenger.hideCurrentSnackBar();
+
+    switch (result.status) {
+      case AppUpdateStatus.updateAvailable:
+        final release = result.release;
+        if (release == null) return;
+        await AppUpdateDialog.show(
+          context,
+          release: release,
+          onDownload: () => unawaited(service.openDownload(release)),
+          onSkipVersion: () => unawaited(service.dismissVersion(release.version)),
+        );
+      case AppUpdateStatus.upToDate:
+        messenger.showSnackBar(
+          const SnackBar(
+            content: Text(
+              'You are on the latest version (v${AppConstants.appVersionName}).',
+            ),
+          ),
+        );
+      case AppUpdateStatus.failed:
+        messenger.showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Could not check for updates. Please check your internet connection.',
+            ),
+          ),
+        );
+    }
   }
 
   @override
@@ -131,6 +187,14 @@ class AboutSettingsScreen extends StatelessWidget {
             title: 'Information & Legal',
             children: [
               SettingsActionTile(
+                key: const ValueKey('about_check_updates_tile'),
+                title: 'Check for Updates',
+                subtitle: 'Check GitHub Releases for a newer APK',
+                icon: Icons.system_update_rounded,
+                iconColor: colorScheme.primary,
+                onTap: () => _checkForUpdates(context),
+              ),
+              SettingsActionTile(
                 title: 'Release Changelog',
                 subtitle: 'View changes and new features in this release',
                 icon: Icons.history_edu_rounded,
@@ -163,7 +227,11 @@ class AboutSettingsScreen extends StatelessWidget {
                 subtitle: 'github.com/AlirezaAbd-dev/NEXA-Player',
                 icon: Icons.code_rounded,
                 iconColor: colorScheme.primary,
-                onTap: () {},
+                onTap: () => unawaited(
+                  AppUpdateService.openExternalUrl(
+                    'https://github.com/AlirezaAbd-dev/NEXA-Player',
+                  ),
+                ),
               ),
             ],
           ),

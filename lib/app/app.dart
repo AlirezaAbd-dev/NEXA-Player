@@ -2,14 +2,18 @@ import 'dart:async';
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../core/di/injection.dart';
 import '../core/l10n/locale_controller.dart';
 import '../core/services/session/session_tab_state_helper.dart';
+import '../core/services/update/app_update_service.dart';
 import '../core/theme/app_theme.dart';
 import '../core/theme/theme_controller.dart';
 import '../features/player/data/services/lockscreen_service.dart';
 import '../features/player/presentation/providers/player_providers.dart';
 import '../features/settings/presentation/providers/settings_providers.dart';
 import '../l10n/generated/app_localizations.dart';
+import '../shared/services/storage/storage_service.dart';
+import '../shared/widgets/feedback/app_update_dialog.dart';
 import 'router.dart';
 import 'routes.dart';
 
@@ -58,6 +62,37 @@ class _NexaPlayerAppState extends ConsumerState<NexaPlayerApp> {
     });
   }
 
+  void _scheduleStartupUpdateCheck() {
+    if (WidgetsBinding.instance.runtimeType.toString().contains('Test')) {
+      return;
+    }
+    unawaited(
+      Future<void>.delayed(const Duration(seconds: 2)).then((_) async {
+        if (!mounted) return;
+        final service = AppUpdateService(
+          storage: getIt.isRegistered<IStorageService>()
+              ? getIt<IStorageService>()
+              : null,
+        );
+        final result = await service.checkForUpdate();
+        if (!mounted ||
+            result.status != AppUpdateStatus.updateAvailable ||
+            result.release == null) {
+          return;
+        }
+        final navContext = appRouter.routerDelegate.navigatorKey.currentContext;
+        if (navContext == null || !navContext.mounted) return;
+        final release = result.release!;
+        await AppUpdateDialog.show(
+          navContext,
+          release: release,
+          onDownload: () => unawaited(service.openDownload(release)),
+          onSkipVersion: () => unawaited(service.dismissVersion(release.version)),
+        );
+      }),
+    );
+  }
+
   @override
   void initState() {
     super.initState();
@@ -68,6 +103,7 @@ class _NexaPlayerAppState extends ConsumerState<NexaPlayerApp> {
       onDetach: _flushSession,
     );
     _restorePendingOverlayRoute();
+    _scheduleStartupUpdateCheck();
     _notificationClickSub = AudioService.notificationClicked.listen((clicked) {
       if (!clicked || !mounted) return;
       final currentPath = appRouter.state.uri.path;

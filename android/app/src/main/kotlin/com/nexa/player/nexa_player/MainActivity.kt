@@ -52,6 +52,7 @@ class MainActivity : AudioServiceActivity() {
     private val fftControlChannelName = "com.nexa.player/fft_control"
     private val eqChannelName = "com.nexa.player/equalizer"
     private val lockscreenChannelName = "com.nexa.player/lockscreen"
+    private val appUpdateChannelName = "com.nexa.player/app_update"
     private var lockscreenChannel: MethodChannel? = null
     private var lockscreenEnabled: Boolean = false
     private var lockscreenPlaybackActive: Boolean = false
@@ -286,6 +287,32 @@ class MainActivity : AudioServiceActivity() {
             }
         }
         registerScreenOnReceiver()
+
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, appUpdateChannelName)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "openExternalUrl" -> {
+                        val url = call.argument<String>("url")
+                        if (url != null && (url.startsWith("https://") || url.startsWith("http://"))) {
+                            try {
+                                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
+                                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                }
+                                startActivity(intent)
+                                result.success(true)
+                            } catch (e: Exception) {
+                                result.success(false)
+                            }
+                        } else {
+                            result.success(false)
+                        }
+                    }
+                    "getSupportedAbis" -> {
+                        result.success(Build.SUPPORTED_ABIS.toList())
+                    }
+                    else -> result.notImplemented()
+                }
+            }
     }
 
     private fun updateLockscreenWindowFlags(allowOverLockscreen: Boolean) {

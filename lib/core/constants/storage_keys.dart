@@ -184,4 +184,8 @@ abstract final class StorageKeys {
   static const String cloudBufferAheadSec = 'nexa_cloud_buffer_ahead_sec';
   static const String cloudLosslessAudio = 'nexa_cloud_lossless_audio';
   static const String lastCastDeviceId = 'nexa_last_cast_device_id';
+
+  // App Update Notifier (GitHub Releases — no extra permissions)
+  static const String appUpdateLastCheckedMs = 'nexa_app_update_last_checked_ms';
+  static const String appUpdateDismissedVersion = 'nexa_app_update_dismissed_version';
 }
